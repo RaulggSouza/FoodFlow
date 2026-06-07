@@ -8,11 +8,13 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
@@ -68,6 +70,16 @@ class SpringDataUserRepositoryPersistenceTest {
             var result = sut.findByUsername("unknown-" + UUID.randomUUID());
 
             assertThat(result).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Should reject users with duplicate username")
+        void shouldRejectDuplicateUsername() {
+            UserJpaEntity user = saveUser();
+            UserJpaEntity duplicateUsername = createUser(user.getUsername(), "duplicate-" + UUID.randomUUID() + "@foodflow.test");
+
+            assertThatThrownBy(() -> sut.saveAndFlush(duplicateUsername))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
 
     }

@@ -60,5 +60,15 @@ class SpringDataUserRepositoryPersistenceTest {
             assertThat(result.get().getUsername()).isEqualTo(user.getUsername());
         }
 
+        @Test
+        @DisplayName("Should return empty for an unknown username")
+        void shouldReturnEmptyForUnknownUsername() {
+            saveUser();
+
+            var result = sut.findByUsername("unknown-" + UUID.randomUUID());
+
+            assertThat(result).isEmpty();
+        }
+
     }
 }

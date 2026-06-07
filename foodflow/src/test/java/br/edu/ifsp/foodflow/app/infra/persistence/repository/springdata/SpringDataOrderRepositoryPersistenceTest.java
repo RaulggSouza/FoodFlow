@@ -96,5 +96,15 @@ class SpringDataOrderRepositoryPersistenceTest {
             assertThat(result).isPresent();
             assertThat(result.get().getId()).isEqualTo(activeOrder.getId());
         }
+
+        @Test
+        @DisplayName("Should return empty when the table has no order")
+        void shouldReturnEmptyWhenTableHasNoOrder() {
+            TableJpaEntity table = saveTable();
+
+            var result = sut.findByTableAndActiveTrue(table);
+
+            assertThat(result).isEmpty();
+        }
     }
 }

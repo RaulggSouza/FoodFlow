@@ -6,16 +6,21 @@ import br.edu.ifsp.foodflow.app.infra.persistence.entity.OrderJpaEntity;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.TableJpaEntity;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.UserJpaEntity;
 import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 @SpringBootTest
@@ -73,5 +78,23 @@ class SpringDataOrderRepositoryPersistenceTest {
                 LocalDateTime.now(),
                 active
         ));
+    }
+
+    @Nested
+    @Tag("Functional")
+    @DisplayName("Functional tests")
+    class FunctionalTests {
+
+        @Test
+        @DisplayName("Should find the active order for the given table")
+        void shouldFindActiveOrderByTable() {
+            TableJpaEntity table = saveTable();
+            OrderJpaEntity activeOrder = saveOrder(table, true);
+
+            var result = sut.findByTableAndActiveTrue(table);
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getId()).isEqualTo(activeOrder.getId());
+        }
     }
 }

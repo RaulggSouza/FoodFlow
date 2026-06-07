@@ -106,5 +106,21 @@ class SpringDataOrderRepositoryPersistenceTest {
 
             assertThat(result).isEmpty();
         }
+
+        @Test
+        @DisplayName("Should list only active orders created by the fixture")
+        void shouldListOnlyActiveOrdersCreatedInFixture() {
+            OrderJpaEntity activeOrder = saveOrder(saveTable(), true);
+            OrderJpaEntity inactiveOrder = saveOrder(saveTable(), false);
+
+            var activeOrderIds = sut.findByActiveTrue()
+                    .stream()
+                    .map(OrderJpaEntity::getId)
+                    .toList();
+
+            assertThat(activeOrderIds)
+                    .contains(activeOrder.getId())
+                    .doesNotContain(inactiveOrder.getId());
+        }
     }
 }

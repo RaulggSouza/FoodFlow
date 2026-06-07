@@ -162,4 +162,33 @@ class SpringDataOrderRepositoryPersistenceTest {
         }
     }
 
+    @Nested
+    @Tag("Structural")
+    @DisplayName("Structural tests")
+    class StructuralTests {
+
+        @ParameterizedTest(name = "sameTable={0}, active={1}, shouldFind={2}")
+        @CsvSource({
+                "true, true, true",
+                "true, false, false",
+                "false, true, false",
+                "false, false, false"
+        })
+        @DisplayName("Should satisfy the matching table AND active order decision")
+        void shouldRespectTableAndActiveDecision(boolean sameTable, boolean active, boolean shouldFind) {
+            TableJpaEntity requestedTable = saveTable();
+            TableJpaEntity persistedOrderTable = sameTable ? requestedTable : saveTable();
+            OrderJpaEntity persistedOrder = saveOrder(persistedOrderTable, active);
+
+            var result = sut.findByTableAndActiveTrue(requestedTable);
+
+            if (shouldFind) {
+                assertThat(result).isPresent();
+                assertThat(result.get().getId()).isEqualTo(persistedOrder.getId());
+            } else {
+                assertThat(result).isEmpty();
+            }
+        }
+    }
+
 }

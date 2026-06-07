@@ -141,6 +141,25 @@ class SpringDataOrderRepositoryPersistenceTest {
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
 
+        @Test
+        @DisplayName("Should reject an order linked to an unknown table")
+        void shouldRejectOrderWithUnknownTable() {
+            TableJpaEntity unknownTable = entityManager.getReference(
+                    TableJpaEntity.class,
+                    TABLE_NUMBER_SEQUENCE.incrementAndGet()
+            );
+            OrderJpaEntity order = new OrderJpaEntity(
+                    null,
+                    unknownTable,
+                    testUser,
+                    new ArrayList<>(),
+                    LocalDateTime.now(),
+                    true
+            );
+
+            assertThatThrownBy(() -> sut.saveAndFlush(order))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 
 }

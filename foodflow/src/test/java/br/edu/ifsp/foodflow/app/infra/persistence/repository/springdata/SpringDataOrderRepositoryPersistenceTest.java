@@ -122,5 +122,25 @@ class SpringDataOrderRepositoryPersistenceTest {
                     .contains(activeOrder.getId())
                     .doesNotContain(inactiveOrder.getId());
         }
+
+        @Test
+        @DisplayName("Should reject an order linked to an unknown user")
+        void shouldRejectOrderWithUnknownUser() {
+            TableJpaEntity table = saveTable();
+            UserJpaEntity unknownUser = entityManager.getReference(UserJpaEntity.class, UUID.randomUUID());
+            OrderJpaEntity order = new OrderJpaEntity(
+                    null,
+                    table,
+                    unknownUser,
+                    new ArrayList<>(),
+                    LocalDateTime.now(),
+                    true
+            );
+
+            assertThatThrownBy(() -> sut.saveAndFlush(order))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
+
     }
+
 }

@@ -82,5 +82,14 @@ class SpringDataUserRepositoryPersistenceTest {
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
 
+        @Test
+        @DisplayName("Should reject users with duplicate email")
+        void shouldRejectDuplicateEmail() {
+            UserJpaEntity user = saveUser();
+            UserJpaEntity duplicateEmail = createUser("duplicate-" + UUID.randomUUID(), user.getEmail());
+
+            assertThatThrownBy(() -> sut.saveAndFlush(duplicateEmail))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 }

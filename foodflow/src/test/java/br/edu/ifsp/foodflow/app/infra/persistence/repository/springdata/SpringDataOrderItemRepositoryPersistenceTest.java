@@ -1,0 +1,154 @@
+package br.edu.ifsp.foodflow.app.infra.persistence.repository.springdata;
+
+import br.edu.ifsp.foodflow.app.domain.orderItem.OrderItemStatus;
+import br.edu.ifsp.foodflow.app.domain.table.TableStatus;
+import br.edu.ifsp.foodflow.app.domain.user.UserRole;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.AddOnJpaEntity;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.MenuItemJpaEntity;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.OrderItemJpaEntity;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.OrderJpaEntity;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.TableJpaEntity;
+import br.edu.ifsp.foodflow.app.infra.persistence.entity.UserJpaEntity;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@Transactional
+@Tag("PersistenceTest")
+@Tag("IntegrationTest")
+class SpringDataOrderItemRepositoryPersistenceTest {
+
+    private static final AtomicInteger TABLE_NUMBER_SEQUENCE = new AtomicInteger(20_000);
+
+    @Autowired
+    private SpringDataOrderItemRepository sut;
+
+    @Autowired
+    private SpringDataOrderRepository orderRepository;
+
+    @Autowired
+    private SpringDataTableRepository tableRepository;
+
+    @Autowired
+    private SpringDataUserRepository userRepository;
+
+    @Autowired
+    private SpringDataMenuItemRepository menuItemRepository;
+
+    @Autowired
+    private SpringDataAddOnRepository addOnRepository;
+
+    private UserJpaEntity saveUser() {
+        String suffix = UUID.randomUUID().toString();
+        return userRepository.save(new UserJpaEntity(
+                null,
+                "Test User " + suffix,
+                "test-user-" + suffix,
+                "test-user-" + suffix + "@foodflow.test",
+                "encoded-password",
+                UserRole.WAITER
+        ));
+    }
+
+    private TableJpaEntity saveTable() {
+        return tableRepository.save(new TableJpaEntity(
+                TABLE_NUMBER_SEQUENCE.incrementAndGet(),
+                TableStatus.AVAILABLE
+        ));
+    }
+
+    private MenuItemJpaEntity saveMenuItem() {
+        String suffix = UUID.randomUUID().toString();
+        return menuItemRepository.save(new MenuItemJpaEntity(
+                null,
+                "Menu Item " + suffix,
+                "Test menu item",
+                25.0,
+                10
+        ));
+    }
+
+    private AddOnJpaEntity saveAddOn() {
+        String suffix = UUID.randomUUID().toString();
+        return addOnRepository.save(new AddOnJpaEntity(
+                null,
+                "Add On " + suffix,
+                5.0
+        ));
+    }
+
+    private OrderJpaEntity saveOrder(UserJpaEntity user, TableJpaEntity table) {
+        return orderRepository.save(new OrderJpaEntity(
+                null,
+                table,
+                user,
+                new ArrayList<>(),
+                LocalDateTime.now(),
+                true
+        ));
+    }
+
+    private OrderItemJpaEntity createOrderItem(
+            OrderJpaEntity order,
+            MenuItemJpaEntity menuItem,
+            UserJpaEntity testUser,
+            OrderItemStatus status,
+            List<AddOnJpaEntity> additions
+    ) {
+        return new OrderItemJpaEntity(
+                null,
+                order,
+                menuItem,
+                testUser,
+                additions,
+                "Test observation",
+                status,
+                25.0 + additions.stream().mapToDouble(AddOnJpaEntity::getPrice).sum(),
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+    }
+
+    private OrderItemJpaEntity saveOrderItem(OrderItemStatus status) {
+        UserJpaEntity testUser = saveUser();
+        TableJpaEntity table = saveTable();
+        OrderJpaEntity order = saveOrder(testUser, table);
+        MenuItemJpaEntity menuItem = saveMenuItem();
+        return sut.saveAndFlush(createOrderItem(order, menuItem, testUser, status, List.of()));
+    }
+
+    @Nested
+    @Tag("Functional")
+    @DisplayName("Functional tests")
+    class FunctionalTests {
+
+        @Test
+        @DisplayName("Should find order items by status")
+        void shouldFindOrderItemsByStatus() {
+            OrderItemJpaEntity pendingItem = saveOrderItem(OrderItemStatus.PENDING);
+            OrderItemJpaEntity preparationItem = saveOrderItem(OrderItemStatus.PREPARATION);
+
+            var pendingItemIds = sut.findByStatus(OrderItemStatus.PENDING)
+                    .stream()
+                    .map(OrderItemJpaEntity::getId)
+                    .toList();
+
+            assertThat(pendingItemIds)
+                    .contains(pendingItem.getId())
+                    .doesNotContain(preparationItem.getId());
+        }
+    }
+}

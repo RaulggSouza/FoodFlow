@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -25,6 +26,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 @Transactional
@@ -180,6 +182,24 @@ class SpringDataOrderItemRepositoryPersistenceTest {
             assertThat(result.get().getAdditions())
                     .extracting(AddOnJpaEntity::getId)
                     .containsExactlyInAnyOrder(firstAddOn.getId(), secondAddOn.getId());
+        }
+
+        @Test
+        @DisplayName("Should reject an order item linked to an unknown order")
+        void shouldRejectOrderItemWithUnknownOrder() {
+            UserJpaEntity testUser = saveUser();
+            MenuItemJpaEntity menuItem = saveMenuItem();
+            OrderJpaEntity unknownOrder = entityManager.getReference(OrderJpaEntity.class, UUID.randomUUID());
+            OrderItemJpaEntity orderItem = createOrderItem(
+                    unknownOrder,
+                    menuItem,
+                    testUser,
+                    OrderItemStatus.PENDING,
+                    List.of()
+            );
+
+            assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
     }
 }

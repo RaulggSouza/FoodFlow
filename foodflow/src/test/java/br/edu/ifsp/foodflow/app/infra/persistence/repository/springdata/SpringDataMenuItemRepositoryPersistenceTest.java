@@ -61,5 +61,15 @@ class SpringDataMenuItemRepositoryPersistenceTest {
             assertThat(result.get().getPrice()).isEqualTo(menuItem.getPrice());
             assertThat(result.get().getAvailableQuantity()).isEqualTo(menuItem.getAvailableQuantity());
         }
+
+        @Test
+        @DisplayName("Should return empty for an unknown menu item")
+        void shouldReturnEmptyForUnknownMenuItem() {
+            saveMenuItem();
+
+            var result = sut.findById(UUID.randomUUID());
+
+            assertThat(result).isEmpty();
+        }
     }
 }

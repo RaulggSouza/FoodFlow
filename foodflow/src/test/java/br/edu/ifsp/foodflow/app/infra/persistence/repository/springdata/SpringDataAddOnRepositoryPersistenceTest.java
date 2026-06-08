@@ -67,5 +67,20 @@ class SpringDataAddOnRepositoryPersistenceTest {
 
             assertThat(result).isEmpty();
         }
+
+        @Test
+        @DisplayName("Should persist add-on price update")
+        void shouldPersistAddOnPriceUpdate() {
+            AddOnJpaEntity addOn = saveAddOn();
+            addOn.setPrice(0.0);
+
+            sut.saveAndFlush(addOn);
+            entityManager.clear();
+
+            var result = sut.findById(addOn.getId());
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getPrice()).isZero();
+        }
     }
 }

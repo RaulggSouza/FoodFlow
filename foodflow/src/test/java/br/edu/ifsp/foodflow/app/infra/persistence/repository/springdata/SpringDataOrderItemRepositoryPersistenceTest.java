@@ -220,5 +220,25 @@ class SpringDataOrderItemRepositoryPersistenceTest {
             assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
+
+        @Test
+        @DisplayName("Should reject an order item linked to an unknown user")
+        void shouldRejectOrderItemWithUnknownUser() {
+            UserJpaEntity testUser = saveUser();
+            TableJpaEntity table = saveTable();
+            OrderJpaEntity order = saveOrder(testUser, table);
+            MenuItemJpaEntity menuItem = saveMenuItem();
+            UserJpaEntity unknownUser = entityManager.getReference(UserJpaEntity.class, UUID.randomUUID());
+            OrderItemJpaEntity orderItem = createOrderItem(
+                    order,
+                    menuItem,
+                    unknownUser,
+                    OrderItemStatus.PENDING,
+                    List.of()
+            );
+
+            assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 }

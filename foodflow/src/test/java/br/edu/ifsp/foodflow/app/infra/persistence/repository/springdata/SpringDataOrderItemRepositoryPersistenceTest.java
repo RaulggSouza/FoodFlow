@@ -201,5 +201,24 @@ class SpringDataOrderItemRepositoryPersistenceTest {
             assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
                     .isInstanceOf(DataIntegrityViolationException.class);
         }
+
+        @Test
+        @DisplayName("Should reject an order item linked to an unknown menu item")
+        void shouldRejectOrderItemWithUnknownMenuItem() {
+            UserJpaEntity testUser = saveUser();
+            TableJpaEntity table = saveTable();
+            OrderJpaEntity order = saveOrder(testUser, table);
+            MenuItemJpaEntity unknownMenuItem = entityManager.getReference(MenuItemJpaEntity.class, UUID.randomUUID());
+            OrderItemJpaEntity orderItem = createOrderItem(
+                    order,
+                    unknownMenuItem,
+                    testUser,
+                    OrderItemStatus.PENDING,
+                    List.of()
+            );
+
+            assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
     }
 }

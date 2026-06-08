@@ -2,6 +2,7 @@ package br.edu.ifsp.foodflow.app.infra.persistence.repository.springdata;
 
 import br.edu.ifsp.foodflow.app.domain.table.TableStatus;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.TableJpaEntity;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -24,6 +25,9 @@ class SpringDataTableRepositoryPersistenceTest {
 
     @Autowired
     private SpringDataTableRepository sut;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private TableJpaEntity saveTable(TableStatus status) {
         return sut.saveAndFlush(new TableJpaEntity(
@@ -57,6 +61,21 @@ class SpringDataTableRepositoryPersistenceTest {
             var result = sut.findById(table.getTableNumber() + 1);
 
             assertThat(result).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Should persist table status update")
+        void shouldPersistTableStatusUpdate() {
+            TableJpaEntity table = saveTable(TableStatus.AVAILABLE);
+            table.setStatus(TableStatus.OCCUPIED);
+
+            sut.saveAndFlush(table);
+            entityManager.clear();
+
+            var result = sut.findById(table.getTableNumber());
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getStatus()).isEqualTo(TableStatus.OCCUPIED);
         }
     }
 }

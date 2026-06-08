@@ -29,10 +29,10 @@ class SpringDataTableRepositoryPersistenceTest {
     @Autowired
     private EntityManager entityManager;
 
-    private TableJpaEntity saveTable(TableStatus status) {
+    private TableJpaEntity saveTable() {
         return sut.saveAndFlush(new TableJpaEntity(
                 TABLE_NUMBER_SEQUENCE.incrementAndGet(),
-                status
+                TableStatus.AVAILABLE
         ));
     }
 
@@ -44,7 +44,7 @@ class SpringDataTableRepositoryPersistenceTest {
         @Test
         @DisplayName("Should find a table by number")
         void shouldFindTableByNumber() {
-            TableJpaEntity table = saveTable(TableStatus.AVAILABLE);
+            TableJpaEntity table = saveTable();
 
             var result = sut.findById(table.getTableNumber());
 
@@ -56,7 +56,7 @@ class SpringDataTableRepositoryPersistenceTest {
         @Test
         @DisplayName("Should return empty for an unknown table number")
         void shouldReturnEmptyForUnknownTableNumber() {
-            TableJpaEntity table = saveTable(TableStatus.AVAILABLE);
+            TableJpaEntity table = saveTable();
 
             var result = sut.findById(table.getTableNumber() + 1);
 
@@ -66,7 +66,7 @@ class SpringDataTableRepositoryPersistenceTest {
         @Test
         @DisplayName("Should persist table status update")
         void shouldPersistTableStatusUpdate() {
-            TableJpaEntity table = saveTable(TableStatus.AVAILABLE);
+            TableJpaEntity table = saveTable();
             table.setStatus(TableStatus.OCCUPIED);
 
             sut.saveAndFlush(table);

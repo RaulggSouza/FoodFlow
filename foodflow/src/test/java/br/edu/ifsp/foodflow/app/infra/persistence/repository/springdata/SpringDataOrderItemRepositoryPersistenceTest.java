@@ -14,6 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -239,6 +241,40 @@ class SpringDataOrderItemRepositoryPersistenceTest {
 
             assertThatThrownBy(() -> sut.saveAndFlush(orderItem))
                     .isInstanceOf(DataIntegrityViolationException.class);
+        }
+    }
+
+    @Nested
+    @Tag("Structural")
+    @DisplayName("Structural tests")
+    class StructuralTests {
+
+        @ParameterizedTest(name = "savedStatus={0}, queriedStatus={1}, shouldFind={2}")
+        @CsvSource({
+                "PENDING, PENDING, true",
+                "PENDING, PREPARATION, false",
+                "PREPARATION, PREPARATION, true",
+                "PREPARATION, FINISHED, false",
+                "FINISHED, FINISHED, true"
+        })
+        @DisplayName("Should match only the exact order item status")
+        void shouldMatchOnlyExactOrderItemStatus(
+                OrderItemStatus savedStatus,
+                OrderItemStatus queriedStatus,
+                boolean shouldFind
+        ) {
+            OrderItemJpaEntity orderItem = saveOrderItem(savedStatus);
+
+            var resultIds = sut.findByStatus(queriedStatus)
+                    .stream()
+                    .map(OrderItemJpaEntity::getId)
+                    .toList();
+
+            if (shouldFind) {
+                assertThat(resultIds).contains(orderItem.getId());
+            } else {
+                assertThat(resultIds).doesNotContain(orderItem.getId());
+            }
         }
     }
 }

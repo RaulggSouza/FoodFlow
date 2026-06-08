@@ -71,5 +71,20 @@ class SpringDataMenuItemRepositoryPersistenceTest {
 
             assertThat(result).isEmpty();
         }
+
+        @Test
+        @DisplayName("Should persist menu item quantity update")
+        void shouldPersistMenuItemQuantityUpdate() {
+            MenuItemJpaEntity menuItem = saveMenuItem();
+            menuItem.setAvailableQuantity(0);
+
+            sut.saveAndFlush(menuItem);
+            entityManager.clear();
+
+            var result = sut.findById(menuItem.getId());
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getAvailableQuantity()).isZero();
+        }
     }
 }

@@ -57,5 +57,15 @@ class SpringDataAddOnRepositoryPersistenceTest {
             assertThat(result.get().getName()).isEqualTo(addOn.getName());
             assertThat(result.get().getPrice()).isEqualTo(addOn.getPrice());
         }
+
+        @Test
+        @DisplayName("Should return empty for an unknown add-on")
+        void shouldReturnEmptyForUnknownAddOn() {
+            saveAddOn();
+
+            var result = sut.findById(UUID.randomUUID());
+
+            assertThat(result).isEmpty();
+        }
     }
 }

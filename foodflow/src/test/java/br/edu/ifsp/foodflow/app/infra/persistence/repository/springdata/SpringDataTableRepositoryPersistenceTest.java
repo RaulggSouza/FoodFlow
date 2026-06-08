@@ -48,5 +48,15 @@ class SpringDataTableRepositoryPersistenceTest {
             assertThat(result.get().getTableNumber()).isEqualTo(table.getTableNumber());
             assertThat(result.get().getStatus()).isEqualTo(TableStatus.AVAILABLE);
         }
+
+        @Test
+        @DisplayName("Should return empty for an unknown table number")
+        void shouldReturnEmptyForUnknownTableNumber() {
+            TableJpaEntity table = saveTable(TableStatus.AVAILABLE);
+
+            var result = sut.findById(table.getTableNumber() + 1);
+
+            assertThat(result).isEmpty();
+        }
     }
 }

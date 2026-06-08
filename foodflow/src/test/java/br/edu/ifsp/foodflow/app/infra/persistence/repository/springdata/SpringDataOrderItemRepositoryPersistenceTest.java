@@ -9,6 +9,7 @@ import br.edu.ifsp.foodflow.app.infra.persistence.entity.OrderItemJpaEntity;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.OrderJpaEntity;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.TableJpaEntity;
 import br.edu.ifsp.foodflow.app.infra.persistence.entity.UserJpaEntity;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
@@ -50,6 +51,9 @@ class SpringDataOrderItemRepositoryPersistenceTest {
 
     @Autowired
     private SpringDataAddOnRepository addOnRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private UserJpaEntity saveUser() {
         String suffix = UUID.randomUUID().toString();
@@ -149,6 +153,33 @@ class SpringDataOrderItemRepositoryPersistenceTest {
             assertThat(pendingItemIds)
                     .contains(pendingItem.getId())
                     .doesNotContain(preparationItem.getId());
+        }
+
+        @Test
+        @DisplayName("Should persist order item additions")
+        void shouldPersistOrderItemAdditions() {
+            UserJpaEntity testUser = saveUser();
+            TableJpaEntity table = saveTable();
+            OrderJpaEntity order = saveOrder(testUser, table);
+            MenuItemJpaEntity menuItem = saveMenuItem();
+            AddOnJpaEntity firstAddOn = saveAddOn();
+            AddOnJpaEntity secondAddOn = saveAddOn();
+            OrderItemJpaEntity orderItem = sut.saveAndFlush(createOrderItem(
+                    order,
+                    menuItem,
+                    testUser,
+                    OrderItemStatus.PENDING,
+                    List.of(firstAddOn, secondAddOn)
+            ));
+
+            entityManager.clear();
+
+            var result = sut.findById(orderItem.getId());
+
+            assertThat(result).isPresent();
+            assertThat(result.get().getAdditions())
+                    .extracting(AddOnJpaEntity::getId)
+                    .containsExactlyInAnyOrder(firstAddOn.getId(), secondAddOn.getId());
         }
     }
 }

@@ -6,6 +6,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -90,6 +92,40 @@ class SpringDataUserRepositoryPersistenceTest {
 
             assertThatThrownBy(() -> sut.saveAndFlush(duplicateEmail))
                     .isInstanceOf(DataIntegrityViolationException.class);
+        }
+    }
+
+    @Nested
+    @Tag("Structural")
+    @DisplayName("Structural tests")
+    class StructuralTests {
+
+        @ParameterizedTest(name = "variant={0}, shouldFind={1}")
+        @CsvSource({
+                "exact, true",
+                "uppercase, false",
+                "prefix, false",
+                "suffix, false"
+        })
+        @DisplayName("Should match only the exact username value")
+        void shouldMatchOnlyExactUsernameValue(String variant, boolean shouldFind) {
+            UserJpaEntity user = saveUser();
+            String queryUsername = switch (variant) {
+                case "exact" -> user.getUsername();
+                case "uppercase" -> user.getUsername().toUpperCase();
+                case "prefix" -> user.getUsername().substring(0, user.getUsername().length() - 1);
+                case "suffix" -> user.getUsername() + "-extra";
+                default -> throw new IllegalArgumentException("Unknown username variant: " + variant);
+            };
+
+            var result = sut.findByUsername(queryUsername);
+
+            if (shouldFind) {
+                assertThat(result).isPresent();
+                assertThat(result.get().getId()).isEqualTo(user.getId());
+            } else {
+                assertThat(result).isEmpty();
+            }
         }
     }
 }

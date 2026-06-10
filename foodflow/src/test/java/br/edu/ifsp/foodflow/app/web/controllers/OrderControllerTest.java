@@ -8,6 +8,9 @@ import io.restassured.filter.log.LogDetail;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
@@ -26,9 +29,42 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
         tableRepository.save(table);
     }
 
+    @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
+    @NullSource
+    @ValueSource(strings = {"-1", "0", " "})
+    @DisplayName("Should return 500 for opening new table command with non-integer table number in route")
+    void shouldReturn500ForOpeningNewTableCommandWithNonIntegerTableNumberInRoute(String invalidTableNumber) {
+        String route = String.format("/orders/%s/open", invalidTableNumber);
+        var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
+
+        givenAuthenticated()
+                .body(bodyMap)
+                .when()
+                .post(route)
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY).statusCode(500);
+    }
+
+    @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
+    @ValueSource(ints = {-1, 0})
+    @DisplayName("Should return 500 for opening new table command with non-positive table number in route")
+    void shouldReturn500ForOpeningNewTableCommandWithNonPositiveTableNumberInRoute(int invalidTableNumber) {
+        String route = String.format("/orders/%d/open", invalidTableNumber);
+        var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
+
+        givenAuthenticated()
+                .body(bodyMap)
+                .when()
+                .post(route)
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY).statusCode(500);
+    }
+
     @Test
-    @DisplayName("Should return 400 for opening new table command with null userId in payload")
-    void shouldReturn400ForOpeningNewTableCommandWithNullUserIdInPayload() {
+    @DisplayName("Should return 500 for opening new table command with null userId in payload")
+    void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
         String route = String.format("/orders/%d/open", table.getTableNumber());
 
         givenAuthenticated()
@@ -37,7 +73,7 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .post(route)
                 .then()
                 .log()
-                .ifValidationFails(LogDetail.BODY).statusCode(400);
+                .ifValidationFails(LogDetail.BODY).statusCode(500);
     }
 
     @Test

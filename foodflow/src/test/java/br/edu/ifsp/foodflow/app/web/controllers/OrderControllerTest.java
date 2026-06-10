@@ -25,8 +25,7 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
 
     @BeforeEach
     void setUp() {
-        table = EntityBuilder.createRandomTable();
-        tableRepository.save(table);
+        table = tableRepository.save(EntityBuilder.createRandomTable());
     }
 
     @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")

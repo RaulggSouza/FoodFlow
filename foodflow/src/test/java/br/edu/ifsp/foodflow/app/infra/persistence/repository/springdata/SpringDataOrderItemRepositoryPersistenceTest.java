@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -55,6 +56,9 @@ class SpringDataOrderItemRepositoryPersistenceTest {
 
     @Autowired
     private SpringDataAddOnRepository addOnRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private EntityManager entityManager;
@@ -184,6 +188,18 @@ class SpringDataOrderItemRepositoryPersistenceTest {
             assertThat(result.get().getAdditions())
                     .extracting(AddOnJpaEntity::getId)
                     .containsExactlyInAnyOrder(firstAddOn.getId(), secondAddOn.getId());
+        }
+
+        @Test
+        @DisplayName("Should reject an order item add-on linked to an unknown order item")
+        void shouldRejectOrderItemAddOnWithUnknownOrderItem() {
+            AddOnJpaEntity addOn = saveAddOn();
+
+            assertThatThrownBy(() -> jdbcTemplate.update(
+                    "INSERT INTO order_item_addons (order_item_id, add_on_id) VALUES (?, ?)",
+                    UUID.randomUUID(),
+                    addOn.getId()
+            )).isInstanceOf(DataIntegrityViolationException.class);
         }
 
         @Test

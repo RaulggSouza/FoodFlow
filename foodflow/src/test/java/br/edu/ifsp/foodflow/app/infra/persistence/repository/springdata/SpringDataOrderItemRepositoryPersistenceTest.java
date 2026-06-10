@@ -203,6 +203,18 @@ class SpringDataOrderItemRepositoryPersistenceTest {
         }
 
         @Test
+        @DisplayName("Should reject an order item add-on linked to an unknown add-on")
+        void shouldRejectOrderItemAddOnWithUnknownAddOn() {
+            OrderItemJpaEntity orderItem = saveOrderItem(OrderItemStatus.PENDING);
+
+            assertThatThrownBy(() -> jdbcTemplate.update(
+                    "INSERT INTO order_item_addons (order_item_id, add_on_id) VALUES (?, ?)",
+                    orderItem.getId(),
+                    UUID.randomUUID()
+            )).isInstanceOf(DataIntegrityViolationException.class);
+        }
+
+        @Test
         @DisplayName("Should reject an order item linked to an unknown order")
         void shouldRejectOrderItemWithUnknownOrder() {
             UserJpaEntity testUser = saveUser();

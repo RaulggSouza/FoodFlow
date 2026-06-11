@@ -409,6 +409,25 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
         }
     }
 
+    @Nested
+    @DisplayName("Delete order item (/orders/{orderId}/items/{itemId})")
+    class DeleteOrderItemTests {
+        @Test
+        @DisplayName("Should reject remove item returning 400 when item id is missing")
+        void shouldRejectRemoveItemReturning400WhenItemIdIsMissing() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .body("{}")
+                    .when()
+                    .delete("/orders/{orderId}/items", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(400);
+        }
+    }
+
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {
         var payload = Map.of("menuItemId", menuItemId.toString(), "waiterId", waiterId.toString());
         givenAuthenticated()

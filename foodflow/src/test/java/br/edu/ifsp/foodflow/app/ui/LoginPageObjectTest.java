@@ -76,6 +76,17 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
         assertThat(loginPage.currentUrl()).contains("/login");
     }
 
+    @Test
+    @DisplayName("Deve exibir erro para usuário com caracteres especiais")
+    void shouldShowErrorForUsernameWithSpecialCharacters() {
+        LoginPageObject loginPage = LoginPageObject.openAt(driver);
+
+        loginPage.authenticateWithError("' OR '1'='1", "123456");
+
+        assertThat(loginPage.pageErrorMessage().isEmpty()).isFalse();
+        assertThat(loginPage.currentUrl()).contains("/login");
+    }
+
     private LoginPageObject createUserAndReturnToLogin(String username, String password) {
         RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
         return registrationPage.registerSuccessfully(

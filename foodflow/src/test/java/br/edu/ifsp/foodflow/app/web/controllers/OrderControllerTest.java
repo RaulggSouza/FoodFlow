@@ -77,6 +77,19 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .statusCode(404);
     }
 
+    @Test
+    @DisplayName("Should return 500 for opening new table command with null userId in payload")
+    void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
+        givenAuthenticated()
+                .body("{\"userId\": null}")
+                .when()
+                .post("/orders/{tableId}/open", table.getTableNumber())
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY)
+                .statusCode(500);
+    }
+
     @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
     @NullSource
     @ValueSource(strings = {"-1", "0", " "})
@@ -103,20 +116,6 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
 
         givenAuthenticated()
                 .body(bodyMap)
-                .when()
-                .post(route)
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY).statusCode(500);
-    }
-
-    @Test
-    @DisplayName("Should return 500 for opening new table command with null userId in payload")
-    void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
-        String route = String.format("/orders/%d/open", table.getTableNumber());
-
-        givenAuthenticated()
-                .body("{\"userId\": null}")
                 .when()
                 .post(route)
                 .then()

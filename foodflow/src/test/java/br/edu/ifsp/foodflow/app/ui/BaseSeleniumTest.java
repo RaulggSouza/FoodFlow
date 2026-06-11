@@ -24,4 +24,19 @@ public class BaseSeleniumTest {
     }
 
     protected void setInitialPage() {}
+
+    protected String uniqueValue(String prefix) {
+        return prefix + System.currentTimeMillis();
+    }
+
+    protected DashboardPageObject registerAndLoginNewWaiter() {
+        String username = uniqueValue("raul.goncalves");
+        String email = username + "@foodflow.test";
+        String password = "123456";
+
+        LoginPageObject loginPage = LoginPageObject.openAt(driver);
+        RegistrationPageObject registrationPage = loginPage.navigateToRegistrationPage();
+        loginPage = registrationPage.registerSuccessfully("Raul Souza", username, email, password, "WAITER");
+        return loginPage.authenticateSuccessfully(username, password);
+    }
 }

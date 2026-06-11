@@ -27,7 +27,7 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         dashboardPage.filterOccupiedTables();
 
         assertThat(dashboardPage.hasAnyTableVisible());
-        assertThat(dashboardPage.hasTable(10));
+        assertThat(dashboardPage.hasTable(10)).isFalse();
     }
 
     @Test
@@ -39,7 +39,7 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         dashboardPage.filterAvailableTables();
 
         assertThat(dashboardPage.hasTable(availableTableNumber));
-        assertThat(dashboardPage.hasTable(1));
+        assertThat(dashboardPage.hasTable(1)).isFalse();
     }
 
     @Test
@@ -51,5 +51,14 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         dashboardPage.cancelOpenOrder();
 
         assertThat(dashboardPage.currentUrl()).contains("/dashboard");
+    }
+
+    @Test
+    @DisplayName("Deve manter mesa ocupada indisponível para abertura")
+    void shouldKeepOccupiedTableDisabledForOpening() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+
+        assertThat(dashboardPage.isTableEnabled(1)).isFalse();
+        assertFalse(dashboardPage.isTableEnabled(1));
     }
 }

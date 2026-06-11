@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("UI")
 public class DashboardPageObjectTest extends BaseSeleniumTest {
@@ -15,5 +17,16 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
 
         assertThat(dashboardPage.hasTable(1));
+    }
+
+    @Test
+    @DisplayName("Deve filtrar mesas ocupadas")
+    void shouldFilterOccupiedTables() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+
+        dashboardPage.filterOccupiedTables();
+
+        assertThat(dashboardPage.hasAnyTableVisible());
+        assertThat(dashboardPage.hasTable(10));
     }
 }

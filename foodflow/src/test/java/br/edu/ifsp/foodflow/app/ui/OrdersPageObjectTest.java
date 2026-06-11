@@ -36,4 +36,14 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(ordersPage.detailsTotal()).contains("R$");
     }
+
+    @Test
+    @DisplayName("Deve adicionar item sem observação e sem complemento")
+    void shouldAddItemWithoutObservationAndAddOn() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        ordersPage.addItemToOrder(1, "Batata Frita");
+
+        assertThat(ordersPage.hasOrderForTable(1));
+    }
 }

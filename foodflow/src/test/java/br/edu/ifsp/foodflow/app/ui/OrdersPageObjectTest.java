@@ -95,4 +95,18 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
         assertThat(ordersPage.hasPendingAction(tableNumber)).isFalse();
         ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
     }
+
+    @Test
+    @DisplayName("Deve impedir remoção de item em preparo ou pronto")
+    void shouldBlockRemovalOfLockedItem() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+        int tableNumber = dashboardPage.firstAvailableTableNumber();
+        OrdersPageObject ordersPage = dashboardPage.openOrderForAvailableTable(tableNumber);
+
+        ordersPage.addItemToOrder(tableNumber, "X-Burguer");
+        ordersPage.advanceFirstPendingItem(tableNumber);
+
+        assertThat(ordersPage.hasBlockedRemoveButton(tableNumber));
+        ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
+    }
 }

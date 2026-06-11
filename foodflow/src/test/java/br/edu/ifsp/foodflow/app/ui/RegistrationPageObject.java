@@ -14,44 +14,70 @@ public class RegistrationPageObject extends BasePageObject{
 
     public RegistrationPageObject(WebDriver driver) {
         super(driver);
-        new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.urlContains(REGISTER_PATH));
+        waitForUrlContaining(REGISTER_PATH);
+        visible(By.id("name"));
+    }
+
+    public static RegistrationPageObject openAt(WebDriver driver) {
+        driver.get(BASE_URL + REGISTER_PATH);
+        return new RegistrationPageObject(driver);
+    }
+
+    public void fillName(String name) {
+        fill(By.id("name"), name);
+    }
+
+    public void fillUsername(String username) {
+        fill(By.id("username"), username);
+    }
+
+    public void fillEmail(String email) {
+        fill(By.id("email"), email);
+    }
+
+    public void fillPassword(String password) {
+        fill(By.id("password"), password);
+    }
+
+    public void selectRole(String role) {
+        new Select(visible(By.id("role"))).selectByValue(role);
     }
 
     public void fillForm(String name, String username, String email, String password, String role) {
-        driver.findElement(By.id("name")).sendKeys(name);
-        driver.findElement(By.id("username")).sendKeys(username);
-        driver.findElement(By.id("email")).sendKeys(email);
-        driver.findElement(By.id("password")).sendKeys(password);
-        new Select(new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(By.id("role"))))
-                .selectByValue(role);
+        fillName(name);
+        fillUsername(username);
+        fillEmail(email);
+        fillPassword(password);
+        selectRole(role);
     }
 
-    public LoginPageObject registerSuccessfully(String name, String username, String email, String password, String role){
+    public void submit() {
+        click(By.xpath("//button[normalize-space()='Finalizar Cadastro' or contains(normalize-space(), 'Processando')]"));
+    }
+
+    public LoginPageObject registerSuccessfully(String name, String username, String email, String password, String role) {
         fillForm(name, username, email, password, role);
-        WebElement submit = new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                                "//button[normalize-space()='Finalizar Cadastro' or contains(normalize-space(), 'Processando')]"
-                        )));
-        submit.click();
+        submit();
         return new LoginPageObject(driver);
     }
 
     public RegistrationPageObject registerWithError(String name, String username, String email, String password, String role) {
         fillForm(name, username, email, password, role);
-        WebElement submit = new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                        "//button[normalize-space()='Finalizar Cadastro' or contains(normalize-space(), 'Processando')]"
-                )));
-        submit.click();
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bg-red-50 p")));
+        submit();
+        visible(By.cssSelector(".bg-red-50 p"));
         return this;
     }
 
+    public LoginPageObject backToLogin() {
+        click(By.linkText("Voltar para o login"));
+        return new LoginPageObject(driver);
+    }
+
     public String pageErrorMessage() {
-        return new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".bg-red-50 p")))
-                .getText();
+        return textOf(By.cssSelector(".bg-red-50 p"));
+    }
+
+    public boolean isSubmitBlockedByBrowserValidation() {
+        return currentUrl().contains(REGISTER_PATH) && isVisible(By.id("name"));
     }
 }

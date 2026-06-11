@@ -66,4 +66,33 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(ordersPage.hasOrderForTable(1));
     }
+
+    @Test
+    @DisplayName("Deve avançar item pendente para preparo")
+    void shouldAdvancePendingItemToPreparation() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+        int tableNumber = dashboardPage.firstAvailableTableNumber();
+        OrdersPageObject ordersPage = dashboardPage.openOrderForAvailableTable(tableNumber);
+
+        ordersPage.addItemToOrder(tableNumber, "X-Burguer");
+        ordersPage.advanceFirstPendingItem(tableNumber);
+
+        assertThat(ordersPage.hasPendingAction(tableNumber)).isFalse();
+        ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
+    }
+
+    @Test
+    @DisplayName("Deve avançar item em preparo para pronto")
+    void shouldAdvancePreparingItemToFinished() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+        int tableNumber = dashboardPage.firstAvailableTableNumber();
+        OrdersPageObject ordersPage = dashboardPage.openOrderForAvailableTable(tableNumber);
+
+        ordersPage.addItemToOrder(tableNumber, "X-Burguer");
+        ordersPage.advanceFirstPendingItem(tableNumber);
+        ordersPage.markFirstPreparingItemAsReady(tableNumber);
+
+        assertThat(ordersPage.hasPendingAction(tableNumber)).isFalse();
+        ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
+    }
 }

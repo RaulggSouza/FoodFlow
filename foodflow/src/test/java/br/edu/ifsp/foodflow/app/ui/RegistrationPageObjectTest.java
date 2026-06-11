@@ -62,4 +62,15 @@ public class RegistrationPageObjectTest extends BaseSeleniumTest {
 
         assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
     }
+
+    @Test
+    @DisplayName("Deve bloquear cadastro com e-mail inválido")
+    void shouldBlockRegistrationWithInvalidEmail() {
+        RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
+
+        registrationPage.fillForm("Usuario Email", uniqueValue("email"), "email-invalido", "123456", "WAITER");
+        registrationPage.submit();
+
+        assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
+    }
 }

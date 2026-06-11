@@ -485,6 +485,25 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
         }
     }
 
+    @Nested
+    @DisplayName("List orders (/orders)")
+    class ListOrdersTests {
+        @Test
+        @DisplayName("Should list active orders returning 200")
+        void shouldListActiveOrdersReturning200() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .when()
+                    .get("/orders")
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200)
+                    .body("find { it.orderId == '" + order.getId() + "' }.tableNumber", equalTo(table.getTableNumber()));
+        }
+    }
+
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {
         var payload = Map.of("menuItemId", menuItemId.toString(), "waiterId", waiterId.toString());
         givenAuthenticated()

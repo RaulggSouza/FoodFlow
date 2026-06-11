@@ -99,6 +99,15 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
         assertThat(loginPage.currentUrl()).contains("/login");
     }
 
+    @Test
+    @DisplayName("Deve redirecionar para login ao acessar rota protegida sem autenticação")
+    void shouldRedirectProtectedRouteToLoginWhenUnauthenticated() {
+        driver.get(BasePageObject.BASE_URL + "/dashboard");
+        LoginPageObject loginPage = new LoginPageObject(driver);
+
+        assertThat(loginPage.currentUrl()).contains("/login");
+    }
+
     private LoginPageObject createUserAndReturnToLogin(String username, String password) {
         RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
         return registrationPage.registerSuccessfully(

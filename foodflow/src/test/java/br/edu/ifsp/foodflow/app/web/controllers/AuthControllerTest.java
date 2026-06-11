@@ -159,5 +159,27 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
                     .body("userId", equalTo(savedUser.getId().toString()))
                     .body("username", equalTo(savedUser.getUsername()));
         }
+
+        @ParameterizedTest(name = "Invalid login payload: {0}")
+        @MethodSource("invalidLoginPayloads")
+        @DisplayName("Should reject login returning 400 with invalid payload")
+        void shouldRejectLoginReturning400WithInvalidPayload(String scenario, Map<String, Object> payload) {
+            given()
+                    .contentType(ContentType.JSON)
+                    .body(payload)
+                    .when()
+                    .post("/auth/login")
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(400);
+        }
+
+        static Stream<Arguments> invalidLoginPayloads() {
+            return Stream.of(
+                    Arguments.of("blank username", Map.of("username", "", "password", "admin123")),
+                    Arguments.of("blank password", Map.of("username", "ana", "password", ""))
+            );
+        }
     }
 }

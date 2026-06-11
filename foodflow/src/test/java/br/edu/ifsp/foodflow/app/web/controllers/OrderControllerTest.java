@@ -255,6 +255,27 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .statusCode(422);
         }
 
+        @Test
+        @DisplayName("Should reject add item returning 404 when waiter does not exist")
+        void shouldRejectAddItemReturning404WhenWaiterDoesNotExist() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem menuItem = menuItemRepository.save(EntityBuilder.createRandomMenuItem(35.0));
+
+            var payload = Map.of(
+                    "menuItemId", menuItem.getId().toString(),
+                    "waiterId", UUID.randomUUID().toString()
+            );
+
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{orderId}/items", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(404);
+        }
+
         static Stream<Arguments> invalidAddItemPayloads() {
             return Stream.of(
                     Arguments.of("missing menuItemId", Map.of("waiterId", UUID.randomUUID().toString())),

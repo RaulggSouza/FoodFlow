@@ -51,4 +51,15 @@ public class RegistrationPageObjectTest extends BaseSeleniumTest {
 
         assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
     }
+
+    @Test
+    @DisplayName("Deve bloquear cadastro com e-mail vazio")
+    void shouldBlockRegistrationWithEmptyEmail() {
+        RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
+
+        registrationPage.fillForm("Usuario Sem Email", uniqueValue("emptyemail"), "", "123456", "WAITER");
+        registrationPage.submit();
+
+        assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
+    }
 }

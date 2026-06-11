@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
+import java.util.UUID;
 
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.notNullValue;
@@ -55,6 +56,21 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .body(payload)
                 .when()
                 .post("/orders/{tableId}/open", Integer.MAX_VALUE)
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY)
+                .statusCode(404);
+    }
+
+    @Test
+    @DisplayName("Should reject open order returning 404 when user does not exist")
+    void shouldRejectOpenOrderReturning404WhenUserDoesNotExist() {
+        var payload = Map.of("userId", UUID.randomUUID().toString());
+
+        givenAuthenticated()
+                .body(payload)
+                .when()
+                .post("/orders/{tableId}/open", table.getTableNumber())
                 .then()
                 .log()
                 .ifValidationFails(LogDetail.BODY)

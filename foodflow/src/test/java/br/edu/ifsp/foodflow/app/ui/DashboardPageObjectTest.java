@@ -41,4 +41,15 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         assertThat(dashboardPage.hasTable(availableTableNumber));
         assertThat(dashboardPage.hasTable(1));
     }
+
+    @Test
+    @DisplayName("Deve permitir abrir modal para mesa disponível")
+    void shouldOpenModalForAvailableTable() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+
+        dashboardPage.openTableModal(10);
+        dashboardPage.cancelOpenOrder();
+
+        assertThat(dashboardPage.currentUrl()).contains("/dashboard");
+    }
 }

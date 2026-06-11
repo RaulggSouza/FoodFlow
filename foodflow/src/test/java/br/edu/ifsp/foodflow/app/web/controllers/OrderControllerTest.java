@@ -46,6 +46,21 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .body("createdAt", notNullValue());
     }
 
+    @Test
+    @DisplayName("Should reject open order returning 404 when table does not exist")
+    void shouldRejectOpenOrderReturning404WhenTableDoesNotExist() {
+        var payload = Map.of("userId", authenticatedUser.getId().toString());
+
+        givenAuthenticated()
+                .body(payload)
+                .when()
+                .post("/orders/{tableId}/open", Integer.MAX_VALUE)
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY)
+                .statusCode(404);
+    }
+
     @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
     @NullSource
     @ValueSource(strings = {"-1", "0", " "})

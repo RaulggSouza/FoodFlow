@@ -16,6 +16,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,8 +25,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
-import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 
 public class OrderControllerTest extends SecuredRoutesControllerTest {
     @Autowired
@@ -191,6 +195,29 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("tableNumber", equalTo(table.getTableNumber()))
                     .body("active", equalTo(true))
                     .body("total", equalTo(24.5f));
+        }
+
+        @ParameterizedTest(name = "Invalid add item payload: {0}")
+        @MethodSource("invalidAddItemPayloads")
+        @DisplayName("Should reject add item returning 400 with required fields missing")
+        void shouldRejectAddItemReturning400WithRequiredFieldsMissing(String scenario, Map<String, Object> payload) {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{orderId}/items", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(400);
+        }
+
+        static Stream<Arguments> invalidAddItemPayloads() {
+            return Stream.of(
+                    Arguments.of("missing menuItemId", Map.of("waiterId", UUID.randomUUID().toString())),
+                    Arguments.of("missing waiterId", Map.of("menuItemId", UUID.randomUUID().toString()))
+            );
         }
     }
 }

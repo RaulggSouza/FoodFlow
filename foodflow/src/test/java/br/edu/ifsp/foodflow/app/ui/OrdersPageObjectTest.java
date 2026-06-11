@@ -125,4 +125,15 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
         assertThat(ordersPage.hasBlockedRemoveButton(tableNumber));
         ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
     }
+
+    @Test
+    @DisplayName("Deve bloquear fechamento de comanda com zero pessoas")
+    void shouldBlockClosingOrderWithZeroPeople() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        ordersPage.openCloseOrderModal(1);
+        ordersPage.fillPeopleCount(0);
+
+        assertThat(ordersPage.isCloseBlockedByPeopleCountValidation());
+    }
 }

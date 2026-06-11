@@ -28,6 +28,24 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
         table = tableRepository.save(EntityBuilder.createRandomTable());
     }
 
+    @Test
+    @DisplayName("Should open order returning 201 with valid table and user")
+    void shouldOpenOrderReturning201WithValidTableAndUser() {
+        var payload = Map.of("userId", authenticatedUser.getId().toString());
+
+        givenAuthenticated()
+                .body(payload)
+                .when()
+                .post("/orders/{tableId}/open", table.getTableNumber())
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY)
+                .statusCode(201)
+                .body("orderId", notNullValue())
+                .body("tableNumber", equalTo(table.getTableNumber()))
+                .body("createdAt", notNullValue());
+    }
+
     @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
     @NullSource
     @ValueSource(strings = {"-1", "0", " "})
@@ -73,23 +91,5 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .then()
                 .log()
                 .ifValidationFails(LogDetail.BODY).statusCode(500);
-    }
-
-    @Test
-    @DisplayName("Should open new table command returning 201 with valid table number as payload")
-    void shouldOpenNewTableCommandReturning201WithValidTableNumberAsPayload() {
-        var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
-        String route = String.format("/orders/%d/open", table.getTableNumber());
-
-        givenAuthenticated()
-                .body(bodyMap)
-                .when()
-                .post(route)
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY).statusCode(201)
-                .body("orderId", notNullValue())
-                .body("tableNumber", equalTo(table.getTableNumber()))
-                .body("createdAt", notNullValue());
     }
 }

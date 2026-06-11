@@ -5,10 +5,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 @Tag("UI")
 public class RegistrationPageObjectTest extends BaseSeleniumTest {
+
     @Test
     @DisplayName("Deve cadastrar usuário com informações válidas")
     void shouldRegisterUserWithValidInformation() {
@@ -24,5 +26,17 @@ public class RegistrationPageObjectTest extends BaseSeleniumTest {
         );
 
         assertThat(loginPage.currentUrl()).contains("/login");
+    }
+
+    @Test
+    @DisplayName("Deve bloquear cadastro com nome vazio")
+    void shouldBlockRegistrationWithEmptyName() {
+        RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
+
+        String username = uniqueValue("emptyname");
+        registrationPage.fillForm("", username, username + "@foodflow.test", "123456", "WAITER");
+        registrationPage.submit();
+
+        assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
     }
 }

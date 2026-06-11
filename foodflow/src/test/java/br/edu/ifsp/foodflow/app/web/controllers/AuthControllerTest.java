@@ -14,10 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
@@ -200,6 +202,56 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
             return Stream.of(
                     Arguments.of("blank username", Map.of("username", "", "password", "admin123")),
                     Arguments.of("blank password", Map.of("username", "ana", "password", ""))
+            );
+        }
+    }
+
+    @Nested
+    @DisplayName("Route security tests")
+    class RouteSecurityTests {
+        @ParameterizedTest(name = "Private route rejects missing token: {0} {1}")
+        @MethodSource("privateRoutes")
+        @DisplayName("Should reject private route returning 403 without bearer token")
+        void shouldRejectPrivateRouteReturning403WithoutBearerToken(String method, String route) {
+            given()
+                    .contentType(ContentType.JSON)
+                    .body("{}")
+                    .when()
+                    .request(method, route)
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(403);
+        }
+
+        @ParameterizedTest(name = "Public route accepts missing token: {0}")
+        @ValueSource(strings = {"/auth/register", "/auth/login"})
+        @DisplayName("Should allow public auth route without bearer token")
+        void shouldAllowPublicAuthRouteWithoutBearerToken(String route) {
+            given()
+                    .contentType(ContentType.JSON)
+                    .body("{}")
+                    .when()
+                    .post(route)
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(400);
+        }
+
+        static Stream<Arguments> privateRoutes() {
+            UUID id = UUID.randomUUID();
+            return Stream.of(
+                    Arguments.of("GET", "/tables"),
+                    Arguments.of("GET", "/menu/items"),
+                    Arguments.of("GET", "/menu/addons"),
+                    Arguments.of("GET", "/orders"),
+                    Arguments.of("GET", "/orders/tables/1/order"),
+                    Arguments.of("POST", "/orders/1/open"),
+                    Arguments.of("POST", "/orders/" + id + "/items"),
+                    Arguments.of("DELETE", "/orders/" + id + "/items"),
+                    Arguments.of("POST", "/orders/" + id + "/close"),
+                    Arguments.of("POST", "/orders/" + id + "/advance-status")
             );
         }
     }

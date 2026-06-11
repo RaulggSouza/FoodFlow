@@ -3,49 +3,37 @@ package br.edu.ifsp.foodflow.app.ui;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
-
-import java.time.Duration;
 
 public class DashboardPageObject extends BasePageObject {
     private static final String DASHBOARD_PATH = "/dashboard";
 
     public DashboardPageObject(WebDriver driver) {
         super(driver);
-        new WebDriverWait(driver, Duration.ofSeconds(10)).until(ExpectedConditions.urlContains(DASHBOARD_PATH));
+        waitForUrlContaining(DASHBOARD_PATH);
+        visible(By.xpath("//h1[contains(normalize-space(), 'Vis') and contains(normalize-space(), 'Geral')]"));
+    }
+
+    public static DashboardPageObject openAt(WebDriver driver) {
+        driver.get(BASE_URL + DASHBOARD_PATH);
+        return new DashboardPageObject(driver);
     }
 
     public void filterOccupiedTables() {
-        WebElement occupiedTables = new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                        "//button[normalize-space()='Ocupada']"
-                )));
-        occupiedTables.click();
+        click(By.xpath("//button[normalize-space()='Ocupada']"));
     }
 
     public void openTableModal(int tableNumber) {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable((tableCard(tableNumber)))).click();
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.visibilityOfElementLocated(By.xpath(
-                        "//h3[contains(normalize-space(), 'Abrir Mesa " + tableNumber + "')]"
-                )));
+        click(tableCard(tableNumber));
+        visible(By.xpath("//h3[contains(normalize-space(), 'Abrir Mesa " + tableNumber + "')]"));
     }
 
     public OrdersPageObject confirmOpenOrder() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                        "//button[normalize-space()='Sim, Abrir Comanda']"
-                ))).click();
+        click(By.xpath("//button[normalize-space()='Sim, Abrir Comanda']"));
         return new OrdersPageObject(driver);
     }
 
     public DashboardPageObject cancelOpenOrder() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                        "//button[normalize-space()='Cancelar']"
-                ))).click();
+        click(By.xpath("//button[normalize-space()='Cancelar']"));
         return this;
     }
 
@@ -55,20 +43,46 @@ public class DashboardPageObject extends BasePageObject {
     }
 
     public OrdersPageObject navigateToOrders() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.linkText("Comandas"))).click();
+        click(By.linkText("Comandas"));
         return new OrdersPageObject(driver);
     }
 
     public LoginPageObject logout() {
-        new WebDriverWait(driver, Duration.ofSeconds(10))
-                .until(ExpectedConditions.elementToBeClickable(By.xpath(
-                        "//button[.//span[normalize-space()='Sair']]"
-                ))).click();
+        click(By.xpath("//button[.//span[normalize-space()='Sair']]"));
         return new LoginPageObject(driver);
     }
 
+    public boolean hasTable(int tableNumber) {
+        return isVisible(tableCard(tableNumber));
+    }
+
+    public boolean isTableEnabled(int tableNumber) {
+        return visible(tableCard(tableNumber)).isEnabled();
+    }
+
+    public boolean hasAnyTableVisible() {
+        return !driver.findElements(By.xpath("//button[.//span[starts-with(normalize-space(), '#')]]")).isEmpty();
+    }
+
+    public int firstAvailableTableNumber() {
+        return driver.findElements(By.xpath("//button[.//span[starts-with(normalize-space(), '#')]]"))
+                .stream()
+                .filter(WebElement::isEnabled)
+                .map(this::tableNumberOf)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No available table found"));
+    }
+
     private By tableCard(int tableNumber) {
-        return By.xpath("//button[.//span[normalize-space()='#" + tableNumber + "']]");
+        return By.xpath(tableCardXpath(tableNumber));
+    }
+
+    private String tableCardXpath(int tableNumber) {
+        return "//button[.//span[normalize-space()='#" + tableNumber + "']]";
+    }
+
+    private int tableNumberOf(WebElement tableCard) {
+        String text = tableCard.findElement(By.xpath(".//span[starts-with(normalize-space(), '#')]")).getText();
+        return Integer.parseInt(text.replace("#", "").trim());
     }
 }

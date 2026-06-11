@@ -3,37 +3,35 @@ package br.edu.ifsp.foodflow.app.web;
 import br.edu.ifsp.foodflow.app.domain.user.User;
 import br.edu.ifsp.foodflow.app.domain.user.UserRepository;
 import br.edu.ifsp.foodflow.app.domain.user.UserRole;
-import br.edu.ifsp.foodflow.app.infra.persistence.repository.springdata.SpringDataOrderRepository;
-import br.edu.ifsp.foodflow.app.infra.persistence.repository.springdata.SpringDataTableRepository;
 import br.edu.ifsp.foodflow.app.infra.persistence.repository.springdata.SpringDataUserRepository;
-import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
 import br.edu.ifsp.foodflow.app.web.dtos.request.LoginRequest;
 import br.edu.ifsp.foodflow.app.web.dtos.response.LoginResponse;
+import br.edu.ifsp.foodflow.app.web.utils.EntityBuilder;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import static io.restassured.RestAssured.given;
 
 public class SecuredRoutesControllerTest extends BaseRoutesControllerTest {
     @Autowired
+    private SpringDataUserRepository springDataUserRepository;
+
+    @Autowired
     private UserRepository userDomainRepository;
 
     protected RequestSpecification authenticatedRequest;
     protected User authenticatedUser;
 
+    @Override
     @BeforeEach
-    public void setup() {
+    protected final void setup() {
         String password = "admin123";
         String jwtToken = createAndAuthenticate(password);
 
@@ -45,8 +43,11 @@ public class SecuredRoutesControllerTest extends BaseRoutesControllerTest {
                 .build();
     }
 
+    @Override
     @AfterEach
-    public void tearDown() {
+    protected final void tearDown() {
+        super.tearDown();
+        springDataUserRepository.deleteAll();
         authenticatedUser = null;
     }
 

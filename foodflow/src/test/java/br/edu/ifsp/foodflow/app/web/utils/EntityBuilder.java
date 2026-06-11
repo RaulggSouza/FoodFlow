@@ -1,4 +1,4 @@
-package br.edu.ifsp.foodflow.app.utils;
+package br.edu.ifsp.foodflow.app.web.utils;
 
 import br.edu.ifsp.foodflow.app.domain.addOn.AddOn;
 import br.edu.ifsp.foodflow.app.domain.menuItem.MenuItem;

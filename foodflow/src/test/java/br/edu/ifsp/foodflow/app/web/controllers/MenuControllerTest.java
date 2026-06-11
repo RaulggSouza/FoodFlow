@@ -4,7 +4,7 @@ import br.edu.ifsp.foodflow.app.domain.addOn.AddOn;
 import br.edu.ifsp.foodflow.app.domain.addOn.AddOnRepository;
 import br.edu.ifsp.foodflow.app.domain.menuItem.MenuItem;
 import br.edu.ifsp.foodflow.app.domain.menuItem.MenuItemRepository;
-import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
+import br.edu.ifsp.foodflow.app.web.utils.EntityBuilder;
 import br.edu.ifsp.foodflow.app.web.SecuredRoutesControllerTest;
 import io.restassured.filter.log.LogDetail;
 import org.junit.jupiter.api.DisplayName;

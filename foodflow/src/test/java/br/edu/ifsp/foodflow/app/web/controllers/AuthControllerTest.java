@@ -3,7 +3,7 @@ package br.edu.ifsp.foodflow.app.web.controllers;
 import br.edu.ifsp.foodflow.app.domain.user.User;
 import br.edu.ifsp.foodflow.app.domain.user.UserRepository;
 import br.edu.ifsp.foodflow.app.domain.user.UserRole;
-import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
+import br.edu.ifsp.foodflow.app.web.utils.EntityBuilder;
 import br.edu.ifsp.foodflow.app.web.BaseRoutesControllerTest;
 import com.github.javafaker.Faker;
 import io.restassured.filter.log.LogDetail;
@@ -144,7 +144,7 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
             String password = "admin123";
             String encodedPassword = new BCryptPasswordEncoder().encode(password);
             User user = EntityBuilder.createRandomUser(encodedPassword, UserRole.ADMIN);
-                    User savedUser = userRepository.save(user);
+            User savedUser = userRepository.save(user);
 
             var payload = Map.of("username", savedUser.getUsername(), "password", password);
 

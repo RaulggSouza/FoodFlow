@@ -8,7 +8,7 @@ import br.edu.ifsp.foodflow.app.domain.order.Order;
 import br.edu.ifsp.foodflow.app.domain.order.OrderRepository;
 import br.edu.ifsp.foodflow.app.domain.table.Table;
 import br.edu.ifsp.foodflow.app.domain.table.TableRepository;
-import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
+import br.edu.ifsp.foodflow.app.web.utils.EntityBuilder;
 import br.edu.ifsp.foodflow.app.web.SecuredRoutesControllerTest;
 import io.restassured.filter.log.LogDetail;
 import org.junit.jupiter.api.BeforeEach;

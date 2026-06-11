@@ -78,6 +78,27 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
     }
 
     @Test
+    @DisplayName("Should return 500 when trying to duplicate active order")
+    void shouldReturn500WhenTryingToDuplicateActiveOrder() {
+        var payload = Map.of("userId", authenticatedUser.getId().toString());
+
+        givenAuthenticated()
+                .body(payload)
+                .post("/orders/{tableId}/open", table.getTableNumber())
+                .then()
+                .statusCode(201);
+
+        givenAuthenticated()
+                .body(payload)
+                .when()
+                .post("/orders/{tableId}/open", table.getTableNumber())
+                .then()
+                .log()
+                .ifValidationFails(LogDetail.BODY)
+                .statusCode(500);
+    }
+
+    @Test
     @DisplayName("Should return 500 for opening new table command with null userId in payload")
     void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
         givenAuthenticated()

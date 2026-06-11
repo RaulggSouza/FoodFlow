@@ -1,6 +1,7 @@
 package br.edu.ifsp.foodflow.app.web.controllers;
 
 import br.edu.ifsp.foodflow.app.web.BaseRoutesControllerTest;
+import com.github.javafaker.Faker;
 import io.restassured.filter.log.LogDetail;
 import io.restassured.http.ContentType;
 import org.junit.jupiter.api.DisplayName;
@@ -16,6 +17,8 @@ import java.util.stream.Stream;
 import static io.restassured.RestAssured.given;
 
 public class AuthControllerTest extends BaseRoutesControllerTest {
+    private final Faker faker = Faker.instance();
+
     @Nested
     @DisplayName("Register tests (/auth/register)")
     class RegisterTests {
@@ -23,9 +26,9 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
         @DisplayName("Should register user returning 200 with valid payload")
         void shouldRegisterUserReturning200WithValidPayload() {
             var payload = Map.of(
-                    "name", "Ana Souza",
-                    "username", "ana.souza",
-                    "email", "ana.souza@example.com",
+                    "name", faker.name().fullName(),
+                    "username", faker.name().username(),
+                    "email", faker.internet().emailAddress(),
                     "password", "admin123",
                     "role", "WAITER"
             );
@@ -54,6 +57,35 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
                     .log()
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(400);
+        }
+
+        @Test
+        @DisplayName("Should expose duplicate username bug returning 500 when registering same username")
+        void shouldExposeDuplicateUsernameBugReturning500WhenRegisteringSameUsername() {
+            var payload = Map.of(
+                    "name", faker.name().fullName(),
+                    "username", faker.name().username(),
+                    "email", faker.internet().emailAddress(),
+                    "password", "admin123",
+                    "role", "WAITER"
+            );
+
+            given()
+                    .contentType(ContentType.JSON)
+                    .body(payload)
+                    .post("/auth/register")
+                    .then()
+                    .statusCode(200);
+
+            given()
+                    .contentType(ContentType.JSON)
+                    .body(payload)
+                    .when()
+                    .post("/auth/register")
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(500);
         }
 
         static Stream<Arguments> invalidRegisterPayloads() {

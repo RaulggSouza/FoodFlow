@@ -34,10 +34,10 @@ public class BaseRoutesControllerTest {
 
     @AfterEach
     public void tearDown() {
-//        tableRepository.deleteAll();
-//        orderRepository.deleteAll();
+        tableRepository.deleteAll();
+        orderRepository.deleteAll();
 //        menuItemRepository.deleteAll();
 //        addOnRepository.deleteAll();
-//        userRepository.deleteAll();
+        userRepository.deleteAll();
     }
 }

@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 
 @Tag("UI")
 public class RegistrationPageObjectTest extends BaseSeleniumTest {
@@ -84,5 +82,32 @@ public class RegistrationPageObjectTest extends BaseSeleniumTest {
         registrationPage.submit();
 
         assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Deve exibir erro ao cadastrar usuário repetido")
+    void shouldShowErrorWhenUsernameAlreadyExists() {
+        String username = uniqueValue("duplicate");
+        RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
+        LoginPageObject loginPage = registrationPage.registerSuccessfully(
+                "Usuario Duplicado",
+                username,
+                username + "@foodflow.test",
+                "123456",
+                "WAITER"
+        );
+
+        registrationPage = loginPage.navigateToRegistrationPage();
+        registrationPage.registerWithError(
+                "Usuario Duplicado Dois",
+                username,
+                username + "2@foodflow.test",
+                "123456",
+                "WAITER"
+        );
+
+
+        assertThat(loginPage.pageErrorMessage().isEmpty()).isFalse();
+        assertThat(loginPage.currentUrl()).contains("/register");
     }
 }

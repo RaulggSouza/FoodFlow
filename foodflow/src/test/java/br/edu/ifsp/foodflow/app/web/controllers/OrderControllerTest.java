@@ -339,6 +339,26 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("discountPercentage", equalTo((float) expectedDiscount));
         }
 
+        @Test
+        @DisplayName("Should advance item status returning 200 from pending to preparation")
+        void shouldAdvanceItemStatusReturning200FromPendingToPreparation() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem menuItem = menuItemRepository.save(new MenuItem("Burger", "Valid item", 35.90, 3));
+            UUID itemId = addItemAndReturnItemId(order.getId(), table.getTableNumber(), menuItem.getId(), authenticatedUser.getId());
+
+            givenAuthenticated()
+                    .body(Map.of("itemId", itemId.toString()))
+                    .when()
+                    .post("/orders/{orderId}/advance-status", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200)
+                    .body("itemId", equalTo(itemId.toString()))
+                    .body("orderId", equalTo(order.getId().toString()))
+                    .body("status", equalTo("PREPARATION"));
+        }
+
         static Stream<Arguments> discountBoundaries() {
             return Stream.of(
                     Arguments.of(99.99, 0.0),
@@ -358,5 +378,17 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                 .post("/orders/{orderId}/items", orderId)
                 .then()
                 .statusCode(201);
+    }
+
+    private UUID addItemAndReturnItemId(UUID orderId, int tableNumber, UUID menuItemId, UUID waiterId) {
+        addItem(orderId, menuItemId, waiterId);
+        String itemId = givenAuthenticated()
+                .get("/orders/tables/{tableId}/order", tableNumber)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("items[0].id");
+
+        return UUID.fromString(itemId);
     }
 }

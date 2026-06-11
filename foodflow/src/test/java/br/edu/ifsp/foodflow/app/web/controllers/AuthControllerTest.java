@@ -175,6 +175,27 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
                     .statusCode(400);
         }
 
+        @Test
+        @DisplayName("Should reject login returning 401 with wrong password")
+        void shouldRejectLoginReturning401WithWrongPassword() {
+            String password = "admin123";
+            String encodedPassword = new BCryptPasswordEncoder().encode(password);
+            User user = EntityBuilder.createRandomUser(encodedPassword, UserRole.ADMIN);
+            User savedUser = userRepository.save(user);
+
+            var payload = Map.of("username", savedUser.getUsername(), "password", "wrong-password");
+
+            given()
+                    .contentType(ContentType.JSON)
+                    .body(payload)
+                    .when()
+                    .post("/auth/login")
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(401);
+        }
+
         static Stream<Arguments> invalidLoginPayloads() {
             return Stream.of(
                     Arguments.of("blank username", Map.of("username", "", "password", "admin123")),

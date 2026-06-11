@@ -57,4 +57,13 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
         assertThat(ordersPage.hasOrderForTable(1));
     }
 
+    @Test
+    @DisplayName("Deve adicionar item somente com complemento")
+    void shouldAddItemWithAddOnOnly() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        ordersPage.addItemToOrder(1, "X-Burguer", "", "Cheddar");
+
+        assertThat(ordersPage.hasOrderForTable(1));
+    }
 }

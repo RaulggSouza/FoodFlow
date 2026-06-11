@@ -18,6 +18,10 @@ public class DashboardPageObject extends BasePageObject {
         return new DashboardPageObject(driver);
     }
 
+    public void filterAvailableTables() {
+        click(By.xpath("//button[normalize-space()='Livre']"));
+    }
+
     public void filterOccupiedTables() {
         click(By.xpath("//button[normalize-space()='Ocupada']"));
     }

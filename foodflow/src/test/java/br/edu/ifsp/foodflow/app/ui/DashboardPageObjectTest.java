@@ -29,4 +29,16 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         assertThat(dashboardPage.hasAnyTableVisible());
         assertThat(dashboardPage.hasTable(10));
     }
+
+    @Test
+    @DisplayName("Deve filtrar mesas livres")
+    void shouldFilterAvailableTables() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+        int availableTableNumber = dashboardPage.firstAvailableTableNumber();
+
+        dashboardPage.filterAvailableTables();
+
+        assertThat(dashboardPage.hasTable(availableTableNumber));
+        assertThat(dashboardPage.hasTable(1));
+    }
 }

@@ -317,5 +317,46 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(422);
         }
+
+        @ParameterizedTest(name = "Discount {1} from total ${0}")
+        @MethodSource("discountBoundaries")
+        @DisplayName("Should close order returning 200 with expected discount boundary")
+        void shouldCloseOrderReturning200WithExpectedDiscountBoundary(double itemPrice, double expectedDiscount) {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem boundaryItem = new MenuItem("Boundary item", "Discount boundary", itemPrice, 1);
+            MenuItem menuItem = menuItemRepository.save(boundaryItem);
+            addItem(order.getId(), menuItem.getId(), authenticatedUser.getId());
+
+            givenAuthenticated()
+                    .body(Map.of("numberOfPeople", 2))
+                    .when()
+                    .post("/orders/{orderId}/close", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200)
+                    .body("orderId", equalTo(order.getId().toString()))
+                    .body("discountPercentage", equalTo((float) expectedDiscount));
+        }
+
+        static Stream<Arguments> discountBoundaries() {
+            return Stream.of(
+                    Arguments.of(99.99, 0.0),
+                    Arguments.of(100.00, 0.05),
+                    Arguments.of(199.99, 0.05),
+                    Arguments.of(200.00, 0.10),
+                    Arguments.of(249.99, 0.10),
+                    Arguments.of(250.00, 0.20)
+            );
+        }
+    }
+
+    private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {
+        var payload = Map.of("menuItemId", menuItemId.toString(), "waiterId", waiterId.toString());
+        givenAuthenticated()
+                .body(payload)
+                .post("/orders/{orderId}/items", orderId)
+                .then()
+                .statusCode(201);
     }
 }

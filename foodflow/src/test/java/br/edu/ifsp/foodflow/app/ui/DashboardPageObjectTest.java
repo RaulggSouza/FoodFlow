@@ -5,8 +5,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("UI")
 public class DashboardPageObjectTest extends BaseSeleniumTest {
@@ -59,6 +57,16 @@ public class DashboardPageObjectTest extends BaseSeleniumTest {
         DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
 
         assertThat(dashboardPage.isTableEnabled(1)).isFalse();
-        assertFalse(dashboardPage.isTableEnabled(1));
     }
+
+    @Test
+    @DisplayName("Deve sair do sistema a partir do dashboard")
+    void shouldLogoutFromDashboard() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+
+        LoginPageObject loginPage = dashboardPage.logout();
+
+        assertThat(loginPage.currentUrl()).contains("/login");
+    }
+
 }

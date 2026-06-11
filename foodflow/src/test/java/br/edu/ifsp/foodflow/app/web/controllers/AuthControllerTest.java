@@ -1,5 +1,9 @@
 package br.edu.ifsp.foodflow.app.web.controllers;
 
+import br.edu.ifsp.foodflow.app.domain.user.User;
+import br.edu.ifsp.foodflow.app.domain.user.UserRepository;
+import br.edu.ifsp.foodflow.app.domain.user.UserRole;
+import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
 import br.edu.ifsp.foodflow.app.web.BaseRoutesControllerTest;
 import com.github.javafaker.Faker;
 import io.restassured.filter.log.LogDetail;
@@ -10,14 +14,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Map;
 import java.util.stream.Stream;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.notNullValue;
 
 public class AuthControllerTest extends BaseRoutesControllerTest {
     private final Faker faker = Faker.instance();
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Nested
     @DisplayName("Register tests (/auth/register)")
@@ -119,6 +130,34 @@ public class AuthControllerTest extends BaseRoutesControllerTest {
                             "role", "WAITER")
                     )
             );
+        }
+    }
+
+    @Nested
+    @DisplayName("Login tests (/auth/login)")
+    class LoginTests {
+        @Test
+        @DisplayName("Should login returning 200 with valid credentials")
+        void shouldLoginReturning200WithValidCredentials() {
+            String password = "admin123";
+            String encodedPassword = new BCryptPasswordEncoder().encode(password);
+            User user = EntityBuilder.createRandomUser(encodedPassword, UserRole.ADMIN);
+                    User savedUser = userRepository.save(user);
+
+            var payload = Map.of("username", savedUser.getUsername(), "password", password);
+
+            given()
+                    .contentType(ContentType.JSON)
+                    .body(payload)
+                    .when()
+                    .post("/auth/login")
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200)
+                    .body("token", notNullValue())
+                    .body("userId", equalTo(savedUser.getId().toString()))
+                    .body("username", equalTo(savedUser.getUsername()));
         }
     }
 }

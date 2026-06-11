@@ -283,4 +283,24 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
             );
         }
     }
+
+    @Nested
+    @DisplayName("Close order command (/orders/{orderId}/close")
+    class CloseOrderCommandTests {
+        @ParameterizedTest(name = "Close order people boundary: {0}")
+        @ValueSource(ints = {0, -1})
+        @DisplayName("Should reject close order returning 400 with invalid number of people")
+        void shouldRejectCloseOrderReturning400WithInvalidNumberOfPeople(int numberOfPeople) {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .body(Map.of("numberOfPeople", numberOfPeople))
+                    .when()
+                    .post("/orders/{orderId}/close", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(400);
+        }
+    }
 }

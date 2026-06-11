@@ -27,8 +27,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 
 public class OrderControllerTest extends SecuredRoutesControllerTest {
     @Autowired
@@ -449,6 +448,28 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .log()
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(200);
+        }
+    }
+
+    @Nested
+    @DisplayName("Get order by table (/orders/tables/{tableId}/order)")
+    class GetOrderByTableTests {
+        @Test
+        @DisplayName("Should get order by table returning 200 with active order details")
+        void shouldGetOrderByTableReturning200WithActiveOrderDetails() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .when()
+                    .get("/orders/tables/{tableId}/order", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200)
+                    .body("orderId", equalTo(order.getId().toString()))
+                    .body("tableNumber", equalTo(table.getTableNumber()))
+                    .body("active", equalTo(true))
+                    .body("items", hasSize(0));
         }
     }
 

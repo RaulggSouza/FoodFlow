@@ -1,5 +1,11 @@
 package br.edu.ifsp.foodflow.app.web.controllers;
 
+import br.edu.ifsp.foodflow.app.domain.addOn.AddOn;
+import br.edu.ifsp.foodflow.app.domain.addOn.AddOnRepository;
+import br.edu.ifsp.foodflow.app.domain.menuItem.MenuItem;
+import br.edu.ifsp.foodflow.app.domain.menuItem.MenuItemRepository;
+import br.edu.ifsp.foodflow.app.domain.order.Order;
+import br.edu.ifsp.foodflow.app.domain.order.OrderRepository;
 import br.edu.ifsp.foodflow.app.domain.table.Table;
 import br.edu.ifsp.foodflow.app.domain.table.TableRepository;
 import br.edu.ifsp.foodflow.app.utils.EntityBuilder;
@@ -14,15 +20,22 @@ import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.*;
 
 public class OrderControllerTest extends SecuredRoutesControllerTest {
     @Autowired
     private TableRepository tableRepository;
+    @Autowired
+    private OrderRepository orderRepository;
+    @Autowired
+    private MenuItemRepository menuItemRepository;
+    @Autowired
+    private AddOnRepository addOnRepository;
+
     private Table table;
 
     @BeforeEach
@@ -146,6 +159,38 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .then()
                     .log()
                     .ifValidationFails(LogDetail.BODY).statusCode(500);
+        }
+    }
+
+    @Nested
+    @DisplayName("Add items in order tests (/orders/{orderId}/items)")
+    class AddItemsInOrderTests {
+        @Test
+        @DisplayName("Should add item returning 201 with item and add ons")
+        void shouldAddItemReturning201WithItemAndAddOns() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem menuItem = menuItemRepository.save(EntityBuilder.createRandomMenuItem(20));
+            AddOn addOn = addOnRepository.save(EntityBuilder.createRandomAddOn(4.5));
+
+            var payload = Map.of(
+                    "menuItemId", menuItem.getId().toString(),
+                    "waiterId", authenticatedUser.getId().toString(),
+                    "addOnIds", List.of(addOn.getId().toString()),
+                    "observations", "No onion"
+            );
+
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{orderId}/items", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(201)
+                    .body("orderId", equalTo(order.getId().toString()))
+                    .body("tableNumber", equalTo(table.getTableNumber()))
+                    .body("active", equalTo(true))
+                    .body("total", equalTo(24.5f));
         }
     }
 }

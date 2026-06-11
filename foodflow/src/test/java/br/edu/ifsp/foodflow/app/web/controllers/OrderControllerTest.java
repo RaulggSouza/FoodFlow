@@ -339,6 +339,21 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("discountPercentage", equalTo((float) expectedDiscount));
         }
 
+        static Stream<Arguments> discountBoundaries() {
+            return Stream.of(
+                    Arguments.of(99.99, 0.0),
+                    Arguments.of(100.00, 0.05),
+                    Arguments.of(199.99, 0.05),
+                    Arguments.of(200.00, 0.10),
+                    Arguments.of(249.99, 0.10),
+                    Arguments.of(250.00, 0.20)
+            );
+        }
+    }
+
+    @Nested
+    @DisplayName("Advance order status (/orders/{orderId}/advance-status)")
+    class AdvanceOrderStatusTests {
         @Test
         @DisplayName("Should advance item status returning 200 from pending to preparation")
         void shouldAdvanceItemStatusReturning200FromPendingToPreparation() {
@@ -357,17 +372,6 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("itemId", equalTo(itemId.toString()))
                     .body("orderId", equalTo(order.getId().toString()))
                     .body("status", equalTo("PREPARATION"));
-        }
-
-        static Stream<Arguments> discountBoundaries() {
-            return Stream.of(
-                    Arguments.of(99.99, 0.0),
-                    Arguments.of(100.00, 0.05),
-                    Arguments.of(199.99, 0.05),
-                    Arguments.of(200.00, 0.10),
-                    Arguments.of(249.99, 0.10),
-                    Arguments.of(250.00, 0.20)
-            );
         }
     }
 

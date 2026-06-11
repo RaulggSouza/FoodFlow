@@ -4,6 +4,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("UI")
@@ -14,7 +16,7 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
     void shouldAuthenticateUserWithValidCredentials() {
         DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
 
-        assertTrue(dashboardPage.currentUrl().contains("/dashboard"));
+        assertThat(dashboardPage.currentUrl()).contains("/dashboard");
     }
 
     @Test
@@ -25,7 +27,7 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
         loginPage.fillPassword("123456");
         loginPage.submit();
 
-        assertTrue(loginPage.isSubmitBlockedByBrowserValidation());
+        assertThat(loginPage.isSubmitBlockedByBrowserValidation()).isTrue();
     }
 
     @Test
@@ -36,6 +38,17 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
         loginPage.fillUsername("usuario.valido");
         loginPage.submit();
 
-        assertTrue(loginPage.isSubmitBlockedByBrowserValidation());
+        assertThat(loginPage.isSubmitBlockedByBrowserValidation()).isTrue();
+    }
+
+    @Test
+    @DisplayName("Deve exibir erro para usuário inválido e senha válida")
+    void shouldShowErrorForInvalidUsernameAndValidPassword() {
+        LoginPageObject loginPage = LoginPageObject.openAt(driver);
+
+        loginPage.authenticateWithError("usuario-inexistente", "123456");
+
+        assertThat(loginPage.pageErrorMessage().isEmpty()).isFalse();
+        assertThat(loginPage.currentUrl()).contains("/login");
     }
 }

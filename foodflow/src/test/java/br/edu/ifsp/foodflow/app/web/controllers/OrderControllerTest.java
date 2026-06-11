@@ -237,6 +237,24 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .statusCode(409);
         }
 
+        @Test
+        @DisplayName("Should reject add item returning 422 when menu item is unavailable")
+        void shouldRejectAddItemReturning422WhenMenuItemIsUnavailable() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem menuItem = new MenuItem("Burger", "Unavailable item", 35.90, 0);
+            MenuItem unavailableItem = menuItemRepository.save(menuItem);
+            var payload = Map.of("menuItemId", unavailableItem.getId().toString(), "waiterId", authenticatedUser.getId().toString());
+
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{orderId}/items", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(422);
+        }
+
         static Stream<Arguments> invalidAddItemPayloads() {
             return Stream.of(
                     Arguments.of("missing menuItemId", Map.of("waiterId", UUID.randomUUID().toString())),

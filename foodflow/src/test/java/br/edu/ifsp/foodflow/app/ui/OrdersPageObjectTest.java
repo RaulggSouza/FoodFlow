@@ -46,4 +46,15 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(ordersPage.hasOrderForTable(1));
     }
+
+    @Test
+    @DisplayName("Deve adicionar item somente com observação")
+    void shouldAddItemWithObservationOnly() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        ordersPage.addItemToOrder(1, "Refrigerante", "sem gelo");
+
+        assertThat(ordersPage.hasOrderForTable(1));
+    }
+
 }

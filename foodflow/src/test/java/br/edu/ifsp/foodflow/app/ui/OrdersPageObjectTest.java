@@ -26,4 +26,14 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(dashboardPage.currentUrl()).contains("/dashboard");
     }
+
+    @Test
+    @DisplayName("Deve exibir detalhes de uma comanda com itens")
+    void shouldShowDetailsForOrderWithItems() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        ordersPage.openDetails(1);
+
+        assertThat(ordersPage.detailsTotal()).contains("R$");
+    }
 }

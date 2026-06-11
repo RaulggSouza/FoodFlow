@@ -16,4 +16,14 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(ordersPage.hasOrderForTable(1));
     }
+
+    @Test
+    @DisplayName("Deve navegar de comandas para dashboard")
+    void shouldNavigateFromOrdersToDashboard() {
+        OrdersPageObject ordersPage = registerAndLoginNewWaiter().navigateToOrders();
+
+        DashboardPageObject dashboardPage = ordersPage.navigateToDashboard();
+
+        assertThat(dashboardPage.currentUrl()).contains("/dashboard");
+    }
 }

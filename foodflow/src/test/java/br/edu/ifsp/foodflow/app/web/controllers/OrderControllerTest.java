@@ -302,5 +302,20 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(400);
         }
+
+        @Test
+        @DisplayName("Should reject close order returning 422 when order has no items")
+        void shouldRejectCloseOrderReturning422WhenOrderHasNoItems() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .body(Map.of("numberOfPeople", 1))
+                    .when()
+                    .post("/orders/{orderId}/close", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(422);
+        }
     }
 }

@@ -471,6 +471,18 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("active", equalTo(true))
                     .body("items", hasSize(0));
         }
+
+        @Test
+        @DisplayName("Should reject get order by table returning 404 when no active order exists")
+        void shouldRejectGetOrderByTableReturning404WhenNoActiveOrderExists() {
+            givenAuthenticated()
+                    .when()
+                    .get("/orders/tables/{tableId}/order", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(404);
+        }
     }
 
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {

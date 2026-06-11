@@ -136,4 +136,18 @@ public class OrdersPageObjectTest extends BaseSeleniumTest {
 
         assertThat(ordersPage.isCloseBlockedByPeopleCountValidation());
     }
+
+    @Test
+    @DisplayName("Deve fechar comanda com item e uma pessoa")
+    void shouldCloseOrderWithItemAndOnePerson() {
+        DashboardPageObject dashboardPage = registerAndLoginNewWaiter();
+        int tableNumber = dashboardPage.firstAvailableTableNumber();
+        OrdersPageObject ordersPage = dashboardPage.openOrderForAvailableTable(tableNumber);
+
+        ordersPage.addItemToOrder(tableNumber, "X-Burguer");
+        ordersPage.closeOrderSuccessfully(tableNumber, 1).finishCloseSuccessModal();
+
+        assertThat(ordersPage.hasOrderForTable(tableNumber)).isFalse();
+    }
+
 }

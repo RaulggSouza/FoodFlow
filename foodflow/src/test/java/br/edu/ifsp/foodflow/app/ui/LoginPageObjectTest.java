@@ -65,6 +65,17 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
         assertThat(loginPage.currentUrl()).contains("/login");
     }
 
+    @Test
+    @DisplayName("Deve exibir erro para usuário e senha inválidos")
+    void shouldShowErrorForInvalidUsernameAndInvalidPassword() {
+        LoginPageObject loginPage = LoginPageObject.openAt(driver);
+
+        loginPage.authenticateWithError("usuario-inexistente", "senha-invalida");
+
+        assertThat(loginPage.pageErrorMessage().isEmpty()).isFalse();
+        assertThat(loginPage.currentUrl()).contains("/login");
+    }
+
     private LoginPageObject createUserAndReturnToLogin(String username, String password) {
         RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
         return registrationPage.registerSuccessfully(

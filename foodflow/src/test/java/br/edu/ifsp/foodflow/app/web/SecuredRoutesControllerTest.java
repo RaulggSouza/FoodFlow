@@ -25,17 +25,7 @@ import org.springframework.web.client.RestTemplate;
 
 import static io.restassured.RestAssured.given;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class SecuredRoutesControllerTest {
-    @LocalServerPort
-    protected int port;
-    @Autowired
-    private SpringDataUserRepository userRepository;
-    @Autowired
-    private SpringDataTableRepository tableRepository;
-    @Autowired
-    private SpringDataOrderRepository orderRepository;
+public class SecuredRoutesControllerTest extends BaseRoutesControllerTest {
     @Autowired
     private UserRepository userDomainRepository;
 
@@ -44,9 +34,6 @@ public class SecuredRoutesControllerTest {
 
     @BeforeEach
     public void setup() {
-        RestAssured.baseURI = "http://localhost";
-        RestAssured.port = port;
-
         String password = "admin123";
         String jwtToken = createAndAuthenticate(password);
 
@@ -60,10 +47,6 @@ public class SecuredRoutesControllerTest {
 
     @AfterEach
     public void tearDown() {
-        orderRepository.deleteAll();
-        tableRepository.deleteAll();
-        userRepository.deleteAll();
-
         authenticatedUser = null;
     }
 

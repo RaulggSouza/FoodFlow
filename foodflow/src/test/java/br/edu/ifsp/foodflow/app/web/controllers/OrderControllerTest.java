@@ -426,6 +426,30 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(400);
         }
+
+        @Test
+        @DisplayName("Should expose remove item from another order bug returning 200")
+        void shouldExposeRemoveItemFromAnotherOrderBugReturning200() {
+            Table anotherTable = tableRepository.save(EntityBuilder.createRandomTable());
+            Order firstOrder = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            Order secondOrder = orderRepository.save(EntityBuilder.createRandomOrder(anotherTable, authenticatedUser));
+            MenuItem menuItem = menuItemRepository.save(EntityBuilder.createRandomMenuItem(35.0));
+            UUID secondOrderItemId = addItemAndReturnItemId(
+                    secondOrder.getId(),
+                    anotherTable.getTableNumber(),
+                    menuItem.getId(),
+                    authenticatedUser.getId()
+            );
+
+            givenAuthenticated()
+                    .body(Map.of("orderItemId", secondOrderItemId.toString()))
+                    .when()
+                    .delete("/orders/{orderId}/items", firstOrder.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(200);
+        }
     }
 
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {

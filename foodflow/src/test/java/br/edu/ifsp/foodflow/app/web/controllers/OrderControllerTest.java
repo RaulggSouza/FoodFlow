@@ -213,6 +213,30 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .statusCode(400);
         }
 
+        @Test
+        @DisplayName("Should reject add item returning 409 when order is closed")
+        void shouldRejectAddItemReturning409WhenOrderIsClosed() {
+            Order order = EntityBuilder.createRandomOrder(table, authenticatedUser);
+            order.markAsClosed();
+
+            Order savedOrder = orderRepository.save(order);
+
+            MenuItem menuItem = menuItemRepository.save(EntityBuilder.createRandomMenuItem(30.0));
+            var payload = Map.of(
+                    "menuItemId", menuItem.getId().toString(),
+                    "waiterId", authenticatedUser.getId().toString()
+            );
+
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{orderId}/items", savedOrder.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(409);
+        }
+
         static Stream<Arguments> invalidAddItemPayloads() {
             return Stream.of(
                     Arguments.of("missing menuItemId", Map.of("waiterId", UUID.randomUUID().toString())),

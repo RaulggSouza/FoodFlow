@@ -73,4 +73,16 @@ public class RegistrationPageObjectTest extends BaseSeleniumTest {
 
         assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
     }
+
+    @Test
+    @DisplayName("Deve bloquear cadastro com senha vazia")
+    void shouldBlockRegistrationWithEmptyPassword() {
+        RegistrationPageObject registrationPage = RegistrationPageObject.openAt(driver);
+
+        String username = uniqueValue("emptypassword");
+        registrationPage.fillForm("Usuario Sem Senha", username, username + "@foodflow.test", "", "WAITER");
+        registrationPage.submit();
+
+        assertThat(registrationPage.isSubmitBlockedByBrowserValidation()).isTrue();
+    }
 }

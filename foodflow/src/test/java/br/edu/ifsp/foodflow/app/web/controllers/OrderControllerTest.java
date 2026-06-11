@@ -392,6 +392,21 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .ifValidationFails(LogDetail.BODY)
                     .statusCode(422);
         }
+
+        @Test
+        @DisplayName("Should reject advance item status returning 404 when item is not in order")
+        void shouldRejectAdvanceItemStatusReturning404WhenItemIsNotInOrder() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+
+            givenAuthenticated()
+                    .body(Map.of("itemId", UUID.randomUUID().toString()))
+                    .when()
+                    .post("/orders/{orderId}/advance-status", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(404);
+        }
     }
 
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {

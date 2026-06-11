@@ -7,6 +7,7 @@ import br.edu.ifsp.foodflow.app.web.SecuredRoutesControllerTest;
 import io.restassured.filter.log.LogDetail;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
@@ -29,118 +30,122 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
         table = tableRepository.save(EntityBuilder.createRandomTable());
     }
 
-    @Test
-    @DisplayName("Should open order returning 201 with valid table and user")
-    void shouldOpenOrderReturning201WithValidTableAndUser() {
-        var payload = Map.of("userId", authenticatedUser.getId().toString());
+    @Nested
+    @DisplayName("Open order by table tests (/orders/{tableId}/open)")
+    class OpenOrderByTableTests {
+        @Test
+        @DisplayName("Should open order returning 201 with valid table and user")
+        void shouldOpenOrderReturning201WithValidTableAndUser() {
+            var payload = Map.of("userId", authenticatedUser.getId().toString());
 
-        givenAuthenticated()
-                .body(payload)
-                .when()
-                .post("/orders/{tableId}/open", table.getTableNumber())
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY)
-                .statusCode(201)
-                .body("orderId", notNullValue())
-                .body("tableNumber", equalTo(table.getTableNumber()))
-                .body("createdAt", notNullValue());
-    }
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{tableId}/open", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(201)
+                    .body("orderId", notNullValue())
+                    .body("tableNumber", equalTo(table.getTableNumber()))
+                    .body("createdAt", notNullValue());
+        }
 
-    @Test
-    @DisplayName("Should reject open order returning 404 when table does not exist")
-    void shouldRejectOpenOrderReturning404WhenTableDoesNotExist() {
-        var payload = Map.of("userId", authenticatedUser.getId().toString());
+        @Test
+        @DisplayName("Should reject open order returning 404 when table does not exist")
+        void shouldRejectOpenOrderReturning404WhenTableDoesNotExist() {
+            var payload = Map.of("userId", authenticatedUser.getId().toString());
 
-        givenAuthenticated()
-                .body(payload)
-                .when()
-                .post("/orders/{tableId}/open", Integer.MAX_VALUE)
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY)
-                .statusCode(404);
-    }
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{tableId}/open", Integer.MAX_VALUE)
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(404);
+        }
 
-    @Test
-    @DisplayName("Should reject open order returning 404 when user does not exist")
-    void shouldRejectOpenOrderReturning404WhenUserDoesNotExist() {
-        var payload = Map.of("userId", UUID.randomUUID().toString());
+        @Test
+        @DisplayName("Should reject open order returning 404 when user does not exist")
+        void shouldRejectOpenOrderReturning404WhenUserDoesNotExist() {
+            var payload = Map.of("userId", UUID.randomUUID().toString());
 
-        givenAuthenticated()
-                .body(payload)
-                .when()
-                .post("/orders/{tableId}/open", table.getTableNumber())
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY)
-                .statusCode(404);
-    }
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{tableId}/open", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(404);
+        }
 
-    @Test
-    @DisplayName("Should return 500 when trying to duplicate active order")
-    void shouldReturn500WhenTryingToDuplicateActiveOrder() {
-        var payload = Map.of("userId", authenticatedUser.getId().toString());
+        @Test
+        @DisplayName("Should return 500 when trying to duplicate active order")
+        void shouldReturn500WhenTryingToDuplicateActiveOrder() {
+            var payload = Map.of("userId", authenticatedUser.getId().toString());
 
-        givenAuthenticated()
-                .body(payload)
-                .post("/orders/{tableId}/open", table.getTableNumber())
-                .then()
-                .statusCode(201);
+            givenAuthenticated()
+                    .body(payload)
+                    .post("/orders/{tableId}/open", table.getTableNumber())
+                    .then()
+                    .statusCode(201);
 
-        givenAuthenticated()
-                .body(payload)
-                .when()
-                .post("/orders/{tableId}/open", table.getTableNumber())
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY)
-                .statusCode(500);
-    }
+            givenAuthenticated()
+                    .body(payload)
+                    .when()
+                    .post("/orders/{tableId}/open", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(500);
+        }
 
-    @Test
-    @DisplayName("Should return 500 for opening new table command with null userId in payload")
-    void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
-        givenAuthenticated()
-                .body("{\"userId\": null}")
-                .when()
-                .post("/orders/{tableId}/open", table.getTableNumber())
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY)
-                .statusCode(500);
-    }
+        @Test
+        @DisplayName("Should return 500 for opening new table command with null userId in payload")
+        void shouldReturn500ForOpeningNewTableCommandWithNullUserIdInPayload() {
+            givenAuthenticated()
+                    .body("{\"userId\": null}")
+                    .when()
+                    .post("/orders/{tableId}/open", table.getTableNumber())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(500);
+        }
 
-    @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
-    @NullSource
-    @ValueSource(strings = {"-1", "0", " "})
-    @DisplayName("Should return 500 for opening new table command with non-integer table number in route")
-    void shouldReturn500ForOpeningNewTableCommandWithNonIntegerTableNumberInRoute(String invalidTableNumber) {
-        String route = String.format("/orders/%s/open", invalidTableNumber);
-        var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
+        @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
+        @NullSource
+        @ValueSource(strings = {"-1", "0", " "})
+        @DisplayName("Should return 500 for opening new table command with non-integer table number in route")
+        void shouldReturn500ForOpeningNewTableCommandWithNonIntegerTableNumberInRoute(String invalidTableNumber) {
+            String route = String.format("/orders/%s/open", invalidTableNumber);
+            var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
 
-        givenAuthenticated()
-                .body(bodyMap)
-                .when()
-                .post(route)
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY).statusCode(500);
-    }
+            givenAuthenticated()
+                    .body(bodyMap)
+                    .when()
+                    .post(route)
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY).statusCode(500);
+        }
 
-    @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
-    @ValueSource(ints = {-1, 0})
-    @DisplayName("Should return 500 for opening new table command with non-positive table number in route")
-    void shouldReturn500ForOpeningNewTableCommandWithNonPositiveTableNumberInRoute(int invalidTableNumber) {
-        String route = String.format("/orders/%d/open", invalidTableNumber);
-        var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
+        @ParameterizedTest(name = "Returning 500 for route /order/{0}/open")
+        @ValueSource(ints = {-1, 0})
+        @DisplayName("Should return 500 for opening new table command with non-positive table number in route")
+        void shouldReturn500ForOpeningNewTableCommandWithNonPositiveTableNumberInRoute(int invalidTableNumber) {
+            String route = String.format("/orders/%d/open", invalidTableNumber);
+            var bodyMap = Map.of("userId", authenticatedUser.getId().toString());
 
-        givenAuthenticated()
-                .body(bodyMap)
-                .when()
-                .post(route)
-                .then()
-                .log()
-                .ifValidationFails(LogDetail.BODY).statusCode(500);
+            givenAuthenticated()
+                    .body(bodyMap)
+                    .when()
+                    .post(route)
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY).statusCode(500);
+        }
     }
 }

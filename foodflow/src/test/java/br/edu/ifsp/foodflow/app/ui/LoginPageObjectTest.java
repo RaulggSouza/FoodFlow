@@ -16,4 +16,15 @@ public class LoginPageObjectTest extends BaseSeleniumTest {
 
         assertTrue(dashboardPage.currentUrl().contains("/dashboard"));
     }
+
+    @Test
+    @DisplayName("Deve bloquear envio com usuário vazio")
+    void shouldBlockSubmitWithEmptyUsername() {
+        LoginPageObject loginPage = LoginPageObject.openAt(driver);
+
+        loginPage.fillPassword("123456");
+        loginPage.submit();
+
+        assertTrue(loginPage.isSubmitBlockedByBrowserValidation());
+    }
 }

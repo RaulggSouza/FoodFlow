@@ -373,6 +373,25 @@ public class OrderControllerTest extends SecuredRoutesControllerTest {
                     .body("orderId", equalTo(order.getId().toString()))
                     .body("status", equalTo("PREPARATION"));
         }
+
+        @Test
+        @DisplayName("Should reject advance item status returning 422 when item is already finished")
+        void shouldRejectAdvanceItemStatusReturning422WhenItemIsAlreadyFinished() {
+            Order order = orderRepository.save(EntityBuilder.createRandomOrder(table, authenticatedUser));
+            MenuItem menuItem = menuItemRepository.save(new MenuItem("Burger", "Valid item", 35.90, 3));
+            UUID itemId = addItemAndReturnItemId(order.getId(), table.getTableNumber(), menuItem.getId(), authenticatedUser.getId());
+            givenAuthenticated().body(Map.of("itemId", itemId.toString())).post("/orders/{orderId}/advance-status", order.getId()).then().statusCode(200);
+            givenAuthenticated().body(Map.of("itemId", itemId.toString())).post("/orders/{orderId}/advance-status", order.getId()).then().statusCode(200);
+
+            givenAuthenticated()
+                    .body(Map.of("itemId", itemId.toString()))
+                    .when()
+                    .post("/orders/{orderId}/advance-status", order.getId())
+                    .then()
+                    .log()
+                    .ifValidationFails(LogDetail.BODY)
+                    .statusCode(422);
+        }
     }
 
     private void addItem(UUID orderId, UUID menuItemId, UUID waiterId) {

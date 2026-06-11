@@ -26,7 +26,6 @@ import org.springframework.web.client.RestTemplate;
 import static io.restassured.RestAssured.given;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Transactional
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class SecuredRoutesControllerTest {
     @LocalServerPort
